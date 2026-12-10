@@ -182,6 +182,7 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .ditem .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ditem .preview{color:var(--muted);font-size:.92rem}
 .btn.sm{padding:5px 12px;font-size:.88rem}
+.guidelink{border:0;background:none;padding:6px 2px;font:inherit;font-style:italic;text-decoration:underline;text-underline-offset:3px;color:var(--jade);font-weight:600;cursor:pointer}
 .welcome{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--jade-soft);border:1px solid var(--jade);border-radius:var(--r);padding:12px 16px;margin-bottom:18px}
 .welcome>div:first-child{flex:1 1 240px}
 .welcome .row{display:flex;gap:8px}
@@ -253,8 +254,8 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
     <nav class="tabs" role="tablist">
       <button id="tab-quiz" role="tab" aria-selected="true" data-view="home">Quizzes</button>
       <button id="tab-chars" role="tab" aria-selected="false" data-view="chars">Characters</button>
-      <button id="tab-guide" role="tab" aria-selected="false" data-view="guide">How to use</button>
     </nav>
+    <button id="tab-guide" class="guidelink" data-view="guide">How to use</button>
   </header>
 
   <div id="wslot"></div>
