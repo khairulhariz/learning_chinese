@@ -182,6 +182,30 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .ditem .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ditem .preview{color:var(--muted);font-size:.92rem}
 .btn.sm{padding:5px 12px;font-size:.88rem}
+.mdtab{width:100%;border-collapse:collapse;margin:8px 0 12px}
+.mdtab td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.mdtab td span{display:block}
+.mdtab .hz{font-family:var(--hanzi);font-size:1.25rem}
+.mdtab .py{font-weight:600;font-size:.9rem}
+.mdtab .en{color:var(--muted);font-size:.88rem}
+.mdclock{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;width:1%;color:var(--jade)}
+.mdpeek{margin-top:10px;text-align:left}
+.mdpeek summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+.turn textarea{font:inherit;font-family:var(--hanzi);font-size:1.15rem;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:100%;resize:vertical}
+.mdcheck{text-align:left;list-style:none;padding:0;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.mdcheck li{display:flex;gap:8px;align-items:flex-start}
+.mdcheck li>span>span{display:block}
+.mdcheck .mk{font-weight:700;width:1.2em}
+.mdcheck li.yes .mk{color:var(--jade)} .mdcheck li.no .mk{color:var(--bad)}
+.mdcheck .hz{font-family:var(--hanzi);font-size:1.15rem}
+.mdcheck .py{font-size:.88rem}
+.mdreal{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.mdreal input,.mdreal select{font:inherit;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0}
+.mdreal select{grid-column:1/-1;grid-row:2;font-family:var(--hanzi)}
+.mdscript p{margin:0 0 10px;display:flex;flex-direction:column}
+.mdscript .hz{font-family:var(--hanzi);font-size:1.3rem}
+.mdscript .py{font-weight:600;font-size:.92rem}
+.mdscript .en{color:var(--muted);font-size:.88rem}
 .chat{display:flex;flex-direction:column;gap:10px;margin:8px 0 16px}
 .bubble{max-width:85%;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);align-self:flex-start}
 .bubble.me{align-self:flex-end;background:var(--jade-soft);border-color:var(--jade)}
@@ -2229,6 +2253,7 @@ const QUIZZES = [
   {id:'times', name:'Telling the time', d:'Read and say clock times: 点, 一刻, 半, 差五分九点, and 早上 / 上午 / 下午 / 晚上.', skill:'numbers'},
   {id:'dates', name:'Telling the date', d:'Say dates and days: 七月二十二号, 星期三, and 昨天 / 明天 / 后天 from a calendar.', skill:'numbers'},
   {id:'prices', name:'Prices', d:'Read and say prices in 块 and 毛, like at a shop. Watch out for 两 and 二.', skill:'numbers'},
+  {id:'myday', name:'My day 我的一天', d:'A day from morning to night: build each sentence, answer questions you hear, then tell the whole day yourself. Or write your real day.', skill:'speak'},
   {id:'dialogs', name:'Dialogues', d:'Read real conversations, then role-play them: type your lines in Hanzi or pinyin.', skill:'speak'},
   {id:'fromen', name:'Write from English', d:'See the English, type the Hanzi with your Chinese keyboard.', skill:'write'},
   {id:'write', name:'Write it', d:'Draw each character stroke by stroke. Stroke order is checked.', skill:'write'},
@@ -2305,6 +2330,7 @@ function openChar(h){
 let Q = null;
 function start(id){
   if (id === 'dialogs') return dialogList();
+  if (id === 'myday') return myDay();
   if (id === 'daily') return startDaily();
   if (id === 'examlist') return examList();
   if (id.startsWith('exam')) return startExam(id);
@@ -2605,6 +2631,8 @@ function render(){
   else if (it.type === 'passage') renderPassage(it);
   else if (it.type === 'recall') renderRecall(it);
   else if (it.type === 'fromen') renderFromEn(it);
+  else if (it.type === 'typeline') renderTypeLine(it);
+  else if (it.type === 'retell') renderRetell(it);
   else renderWrite(it);
 }
 
@@ -2786,6 +2814,8 @@ function results(){
     if (it.type === 'recall' || it.type === 'fromen') return `<li>${info(it.c)}<span class="yours">You wrote: ${esc(yours)}</span></li>`;
     if (it.type === 'type') return `<li><span class="hz">${it.x.d.map(([w, t]) => t.replace('＿', it.x.a[0])).join(' ')}</span><span>${esc(it.x.en)}</span><span class="yours">You wrote: ${esc(yours)}</span></li>`;
     if (it.type === 'write') return `<li>${info(it.c)}<span class="yours">Write it 5 times on paper</span></li>`;
+    if (it.type === 'typeline') return `<li><span class="hz">${it.r.text}</span><b>${it.r.py}</b><span>${esc(it.r.en)}</span><span class="yours">You wrote: ${esc(yours)}</span></li>`;
+    if (it.type === 'retell') return `<li><span class="hz">${mdPara(it.rows).join('')}</span><span class="yours">Retell: ${esc(yours)}</span></li>`;
     return `<li>${it.reveal}<span class="yours">You chose: ${esc(yours)}</span></li>`;
   };
   view.innerHTML = `<div class="quiz"><div class="result-head"><div class="score">${score}/${items.length}</div><div><b>${msg}</b><div class="note">${esc(Q.name)} · ${pct}%</div></div></div>
@@ -2875,6 +2905,223 @@ function playDialog(i, role){
   step();
 }
 
+// ---------- my day 我的一天 ----------
+// A daily timetable from morning to night. Each row becomes a sentence: 我 + part of day + time + activity.
+const MD_ACTS = {
+  wake: [{t:['起床'], en:'get up'}],
+  breakfast: [{t:['吃','早饭'], en:'eat breakfast'}, {t:['去','食堂','吃','早饭'], en:'go to the canteen for breakfast'}, {t:['跟','同屋','一起','吃','早饭'], en:'eat breakfast with my roommate'}],
+  lunch: [{t:['吃','午饭'], en:'eat lunch'}, {t:['去','食堂','吃','午饭'], en:'go to the canteen for lunch'}, {t:['跟','同学','一起','吃','午饭'], en:'eat lunch with my classmates'}],
+  pm: [{t:['去','图书馆','学习'], en:'go to the library to study'}, {t:['跟','朋友','一起','学习'], en:'study with my friends'}, {t:['在','宿舍','休息'], en:'rest in my dorm'},
+    {t:['去','银行','换','钱'], en:'go to the bank to change money'}, {t:['去','书店','买','书'], en:'go to the bookshop to buy books'}, {t:['去','邮局'], en:'go to the post office'},
+    {t:['跟','导师','见面'], en:'meet my supervisor'}, {t:['去','超市'], en:'go to the supermarket'}, {t:['喝','咖啡'], en:'drink coffee'}],
+  dinner: [{t:['吃','晚饭'], en:'eat dinner'}, {t:['去','饭馆','吃','晚饭'], en:'go to a restaurant for dinner'}, {t:['跟','朋友','一起','吃','晚饭'], en:'eat dinner with my friends'}],
+  eve: [{t:['看','电视'], en:'watch TV'}, {t:['学习','汉语'], en:'study Chinese'}, {t:['喝','茶'], en:'drink tea'}, {t:['跟','同屋','一起','看','电视'], en:'watch TV with my roommate'}, {t:['用','手机'], en:'use my phone'}],
+  sleep: [{t:['睡觉'], en:'go to bed'}],
+  cls: [{t:['上课'], en:'have class'}], clsEnd: [{t:['下课'], en:'finish class'}],
+};
+const MD_Q = { wake:'你几点起床？', breakfast:'你几点吃早饭？', lunch:'你几点吃午饭？', dinner:'你几点吃晚饭？', sleep:'你几点睡觉？', cls:'你几点上课？', clsEnd:'你几点下课？' };
+const mdPeriods = h => h < 5 ? ['晚上'] : h < 8 ? ['早上'] : h === 8 ? ['上午', '早上'] : h < 12 ? ['上午'] : h === 12 ? ['中午'] : h < 18 ? ['下午'] : h === 18 ? ['晚上', '下午'] : ['晚上'];
+const mdClock = (h, m) => `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`;
+const mdT = (h, m, alt) => timeZh(h % 12 || 12, m, alt);
+const mdTimes = (h, m) => uniq([mdT(h, m, false), mdT(h, m, true)]);
+const tokPy = toks => toks.map(x => /点/.test(x) ? timePy(x) : pyOf(x)).join(' ');
+const actOk = a => lessonOf(a.t.join('')) <= Math.max(...lessons());
+const actZh = a => a.t.join('');
+
+// one row = one sentence; cands are all the right ways to say it, for typing and retelling
+function mdRow(slot, h, m, act, h2, m2){
+  const P = mdPeriods(h)[0], T = mdT(h, m, false), r = { slot, h, m, P, T, act, h2, m2 };
+  if (slot === 'cls' && h2 != null) {
+    const T2 = mdT(h2, m2, false);
+    r.tiles = ['我', '从', P, T, '到', T2, '上课'];
+    r.orders = [r.tiles, [P, '我', '从', T, '到', T2, '上课'], ['我', P, '从', T, '到', T2, '上课']];
+    r.en = `I have class from ${mdClock(h, m)} to ${mdClock(h2, m2)}`;
+    r.short = `${mdClock(h, m).replace(/ .*/, '')}–${mdClock(h2, m2)}`;
+    r.cands = [];
+    mdPeriods(h).forEach(p => mdTimes(h, m).forEach(t1 => mdTimes(h2, m2).forEach(t2 =>
+      [['我','从',p,t1,'到',t2,'上课'], [p,'我','从',t1,'到',t2,'上课'], ['我',p,'从',t1,'到',t2,'上课'], ['我','从',p,t1,'到',(h2 >= 12 ? mdPeriods(h2)[0] : p),t2,'上课']]
+        .forEach(o => r.cands.push({ zh:o.join(''), py:tokPy(o) })))));
+  } else {
+    r.tiles = ['我', P, T, ...act.t];
+    r.orders = [r.tiles, [P, T, '我', ...act.t]];
+    r.en = `I ${act.en} at ${mdClock(h, m)}`;
+    r.short = mdClock(h, m);
+    r.cands = [];
+    mdPeriods(h).forEach(p => mdTimes(h, m).forEach(t => [['我', p, t, ...act.t], [p, t, '我', ...act.t], [p, '我', t, ...act.t]]
+      .forEach(o => r.cands.push({ zh:o.join(''), py:tokPy(o) }))));
+  }
+  r.text = r.tiles.join('') + '。';
+  r.py = tokPy(r.tiles);
+  r.ten = r.en.replace(/^I /, '').replace(/ at .*/, '').replace(/ from .*/, '');
+  return r;
+}
+function mdRandomDay(){
+  const pick = (slot, not = []) => { const a = shuffle(MD_ACTS[slot].filter(x => actOk(x) && !not.includes(x))); return a[0] || MD_ACTS[slot][0]; };
+  const one = a => a[rnd(a.length)];
+  const rows = [];
+  const [wh, wm] = one([[6,0],[6,15],[6,30],[6,40],[7,0]]);
+  rows.push(mdRow('wake', wh, wm, pick('wake')));
+  const bt = wh * 60 + wm + one([20, 30, 45]);
+  rows.push(mdRow('breakfast', Math.floor(bt / 60), bt % 60, pick('breakfast')));
+  const [ch, cm] = bt < 8 * 60 - 10 ? one([[8,0],[8,0],[8,30]]) : [8, 30];
+  const [eh, em] = one([[11,30],[11,45],[12,0]]);
+  rows.push(mdRow('cls', ch, cm, MD_ACTS.cls[0], eh, em));
+  rows.push(mdRow('lunch', 12, one(eh === 12 ? [15, 30] : [0, 10, 15, 30]), pick('lunch')));
+  const a1 = pick('pm');
+  rows.push(mdRow('pm', one([14, 14, 15]), one([0, 30]), a1));
+  if (Math.random() < .6) rows.push(mdRow('pm', one([16, 17]), one([0, 30]), pick('pm', [a1])));
+  const dh = one([18, 18, 19]);
+  rows.push(mdRow('dinner', dh, one([0, 15, 30]), pick('dinner')));
+  rows.push(mdRow('eve', dh + 2, one([0, 30]), pick('eve')));
+  rows.push(mdRow('sleep', one([22, 23, 23]), one([0, 30]), pick('sleep')));
+  return rows;
+}
+let MD_DAY = null;
+
+const mdTable = (rows, show = 'all') => `<table class="mdtab"><tbody>${rows.map(r => `<tr><td class="mdclock">${r.short}</td><td>${
+  show === 'en' ? esc(r.ten) : show === 'zh' ? `<span class="hz">${esc(r.slot === 'cls' ? '上课' : actZh(r.act))}</span>` :
+  `<span class="hz">${r.text}</span><span class="py">${r.py}</span><span class="en">${esc(r.en)}</span>`}</td></tr>`).join('')}</tbody></table>`;
+const mdPara = rows => rows.map((r, i) => i === 0 && r.tiles[0] === '我' ? '我每天' + r.text.slice(1) : r.text);
+
+function myDay(){
+  setTab('home'); $('.settings').hidden = true; Q = null; window.scrollTo(0, 0);
+  if (!lessons().includes(10)) { view.innerHTML = '<div class="empty">My day uses Lesson 10 (telling the time). Tick 第10课 above, then start again.<div class="actions" style="justify-content:center"><button class="btn ghost" id="home">All quizzes</button></div></div>'; $('.settings').hidden = false; return; }
+  if (!MD_DAY || MD_DAY.real) MD_DAY = mdRandomDay();
+  view.innerHTML = `<div class="quiz"><div class="qtop"><span class="label">My day 我的一天</span><button class="btn ghost" id="home">All quizzes</button></div>
+    <p class="note" style="margin:0 0 8px">Here is a day from morning to night. Read it and listen first. Then practise it in three steps: <b>build</b> each sentence, <b>answer</b> questions you hear about the day, and <b>retell</b> the whole day yourself.</p>
+    <div class="actions" style="margin:4px 0 8px">${hasSpeech() ? `<button class="btn ghost sm lplay" id="mdplay">${SPEAK_SVG} Listen to the day</button>` : ''}<button class="btn ghost sm" id="mdnew">New day</button></div>
+    ${mdTable(MD_DAY)}
+    <div class="actions"><button class="btn ghost" data-myday="easy">Easy: tiles and choices</button><button class="btn" data-myday="hard">Hard: type everything</button></div>
+    <div class="ditem" style="margin-top:18px"><b>My real day</b><span class="note">Put in your own times and what you do. The app writes your 我的一天 with pinyin and sound, ready for a speaking video, and you can practise it the same way.</span>
+      <div class="row"><button class="btn sm" data-myday="real">Write my real day</button></div></div></div>`;
+  if ($('#mdplay')) $('#mdplay').onclick = () => sayLines(mdPara(MD_DAY).map(t => ['', t]), $('#mdplay'));
+  $('#mdnew').onclick = () => { MD_DAY = mdRandomDay(); myDay(); };
+}
+
+function mdQuestions(rows, hard){
+  const items = [], fixed = rows.filter(r => MD_Q[r.slot]), free = rows.filter(r => r.slot === 'pm' || r.slot === 'eve');
+  const timeAns = r => r.P + r.T;
+  const pool = [];
+  shuffle(fixed).forEach(r => pool.push({ r, q: MD_Q[r.slot], a: r.slot === 'cls' && r.h2 != null ? `从${r.P}${r.T}到${mdT(r.h2, r.m2, false)}` : timeAns(r) }));
+  const cl = rows.find(r => r.slot === 'cls' && r.h2 != null);
+  if (cl) pool.push({ r: cl, q: '你几点下课？', a: mdPeriods(cl.h2)[0] + mdT(cl.h2, cl.m2, false), end: true });
+  const asks = shuffle([...shuffle(free).slice(0, 2).map(r => ({ r, q: `${r.P}${r.T}你做什么？`, a: '我' + actZh(r.act), what: true })), ...shuffle(pool).slice(0, 3)]);
+  asks.forEach(x => {
+    let others;
+    if (x.what) others = rows.filter(r => r !== x.r && r.slot !== 'cls').map(r => '我' + actZh(r.act));
+    else if (x.end) { const h3 = x.r.h2 === 12 ? 11 : 12; others = [mdPeriods(h3)[0] + mdT(h3, x.r.m2, false), ...rows.filter(r => r !== x.r && r.slot !== 'cls').map(timeAns)]; }
+    else if (x.r.slot === 'cls') { const s = x.r.h, e = x.r.h2;
+      others = [[s, x.r.m, e === 12 ? 11 : 12, 30], [s === 8 && x.r.m === 0 ? 9 : 8, 0, e, x.r.m2], [14, 0, 17, 0], [s, x.r.m === 0 ? 30 : 0, e, x.r.m2 ? 0 : 30]].map(([a, b, c, d]) => `从${mdPeriods(a)[0]}${mdT(a, b)}到${mdT(c, d)}`); }
+    else others = rows.filter(r => r !== x.r && r.slot !== 'cls').map(timeAns);
+    const opts = [x.a, ...shuffle(uniq(others.filter(o => o !== x.a))).slice(0, 3)];
+    items.push({ type:'mc', keys:'', hz:true, small:true, audio:[['', x.q]], speak:x.q + x.a,
+      prompt:`<p class="q">${hard ? 'Listen to the question about your day, then choose the answer' : 'Answer the question about your day'}</p>
+        <button class="btn ghost lplay" id="lplay">${SPEAK_SVG} Play the question</button>${hard ? '' : `<p class="sent" style="font-size:1.4rem">${esc(x.q)}</p><p class="note">${pyOf(x.q.replace(/？/, ''))}</p>`}
+        <details class="mdpeek"${hard ? '' : ' open'}><summary>Your day</summary>${mdTable(rows, 'en')}</details>`,
+      opts: shuffle(opts).map(o => ({ label: esc(o), val:o })), ans:x.a,
+      reveal:`<span class="hz">问：${esc(x.q)}</span><span class="why hz">答：${esc(x.a)}</span>` });
+  });
+  return items;
+}
+
+function mdRound(rows, hard){
+  const items = [];
+  rows.forEach(r => {
+    const keys = r.slot === 'cls' ? '上课' : r.act.t.find(t => BY[t] && BY[t].n > 1) || r.act.t[r.act.t.length - 1];
+    if (hard) items.push({ type:'typeline', keys, r });
+    else items.push({ type:'build', keys, s:{ t:[...r.tiles, '。'], text:r.text, p:r.py, m:r.en, alt:r.orders.map(o => o.join('') + '。') } });
+  });
+  items.push(...mdQuestions(rows, hard));
+  items.push({ type:'retell', keys:'', rows, hard });
+  return items;
+}
+function mdStart(rows, hard, real){
+  window.scrollTo(0, 0);
+  Q = { id:'myday', name: real ? 'My real day' : 'My day 我的一天', items: mdRound(rows, hard), i:0, score:0, missed:[], points:0 };
+  render();
+}
+
+// the typed answer may use either time form, put 我 before or after the time, and add 每天
+function mdMatch(input, r){
+  if (/[一-鿿]/.test(input)) { const z = normZh(input).replace('每天', ''); return r.cands.some(c => normZh(c.zh) === z); }
+  const v = normPy(input).replace('meitian', ''); return v.length > 0 && r.cands.some(c => normPy(c.py) === v);
+}
+function renderTypeLine(it){
+  const r = it.r;
+  view.innerHTML = frame(`<div class="prompt"><p class="q">Say it in Chinese: type it in Hanzi or pinyin</p><p class="big">${esc(r.en)}</p></div>
+    ${typedBox('我…')}<div id="fb"></div><div class="actions"><button class="btn" id="next" hidden>Next</button></div>`);
+  const finish = (ok, yours) => {
+    lockTyped();
+    $('#fb').innerHTML = feedback(ok, `<span class="hz">${r.text}</span> <b>${r.py}</b>${!ok && yours ? `<span class="why">You wrote: ${esc(yours)}</span>` : ''}${r.orders.length > 1 ? `<span class="why">Also right: <span class="hz">${r.orders.slice(1).map(o => o.join('') + '。').join(' ')}</span></span>` : ''}`, sayBtn(r.text));
+    record(it, ok, yours || '(did not know)');
+    nextBtn();
+  };
+  onTyped(v => finish(mdMatch(v, r), v));
+  $('#tshow').onclick = () => finish(false, '');
+}
+function renderRetell(it){
+  const rows = it.rows;
+  view.innerHTML = frame(`<div class="prompt"><p class="q">Now tell your whole day. Type one sentence for each line, in Hanzi or pinyin. Say each sentence out loud as you type it.</p>
+      ${mdTable(rows, it.hard ? 'en' : 'zh')}</div>
+    <div class="turn"><textarea id="mdtxt" rows="7" placeholder="我每天早上…" aria-label="Your day"></textarea>
+      <div class="actions" style="margin-top:0"><button class="btn ghost sm" id="tshow">Show the model</button><button class="btn" id="tcheck">Check</button></div></div>
+    <div id="fb"></div><div class="actions"><button class="btn" id="next" hidden>Next</button></div>`);
+  const ta = $('#mdtxt'); ta.focus({ preventScroll: true });
+  const check = shown => {
+    const parts = shown ? [] : ta.value.split(/[。，,.！!？?；;\n]+/).map(x => x.trim()).filter(Boolean);
+    const hits = rows.map(r => parts.some(p => mdMatch(p, r)));
+    const n = hits.filter(Boolean).length, ok = n === rows.length;
+    ta.disabled = true; $('#tcheck').hidden = true; $('#tshow').hidden = true;
+    const model = mdPara(rows);
+    $('#fb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'no'}" role="status"><span class="verdict">${ok ? '对！ Your whole day is right' : shown ? 'Here is the model' : `${n} of ${rows.length} sentences right`}</span>
+      <ul class="mdcheck">${rows.map((r, i) => `<li class="${hits[i] ? 'yes' : 'no'}"><span class="mk">${hits[i] ? '✓' : '✗'}</span><span><span class="hz">${model[i]}</span><span class="py">${r.py}</span></span></li>`).join('')}</ul>
+      ${hasSpeech() ? `<button class="btn ghost sm lplay" id="mdall">${SPEAK_SVG} Listen to the model</button>` : ''}</div>`;
+    if ($('#mdall')) $('#mdall').onclick = () => sayLines(model.map(t => ['', t]), $('#mdall'));
+    record(it, ok, shown ? '(showed the model)' : `${n} / ${rows.length} sentences`);
+    nextBtn();
+  };
+  $('#tcheck').onclick = () => { if (!ta.value.trim()) return ta.focus(); check(false); };
+  $('#tshow').onclick = () => check(true);
+}
+
+// ---------- my real day ----------
+const MD_REAL = [ ['wake', '起床'], ['breakfast', '早饭'], ['cls', '上课'], ['clsEnd', '下课'], ['lunch', '午饭'], ['pm', ''], ['dinner', '晚饭'], ['eve', ''], ['sleep', '睡觉'] ];
+const mdAllActs = () => { const out = []; MD_REAL.forEach(([slot]) => MD_ACTS[slot].forEach((a, k) => { if (!out.some(o => actZh(o.a) === actZh(a))) out.push({ slot, k, a }); })); return out; };
+const MD_DEFAULT = [['06:30','wake',0],['07:00','breakfast',0],['08:00','cls',0],['12:00','clsEnd',0],['12:30','lunch',1],['14:00','pm',0],['18:30','dinner',0],['20:00','eve',1],['23:00','sleep',0]];
+const key = r => (r.h < 5 ? r.h + 24 : r.h) * 60 + r.m;
+function mdRealRows(list){
+  return list.map(([tm, slot, k]) => { const [h, m] = tm.split(':').map(Number), act = (MD_ACTS[slot] || [])[k];
+    return act && !isNaN(h) ? mdRow(slot, h, m, act) : null; }).filter(Boolean).sort((a, b) => key(a) - key(b));
+}
+function myRealDay(){
+  window.scrollTo(0, 0);
+  let list = store('hanzi-myday') || MD_DEFAULT;
+  const acts = mdAllActs().filter(o => actOk(o.a));
+  const opt = (slot, k) => acts.map(o => `<option value="${o.slot}:${o.k}"${o.slot === slot && o.k === k ? ' selected' : ''}>${actZh(o.a)} · ${esc(o.a.en)}</option>`).join('');
+  const rowHtml = ([tm, slot, k], i) => `<div class="mdreal" data-i="${i}"><input type="time" value="${tm}" aria-label="Time"><select aria-label="What you do">${opt(slot, k)}</select><button class="btn ghost sm mdrm" aria-label="Remove this row">✕</button></div>`;
+  view.innerHTML = `<div class="quiz"><div class="qtop"><span class="label">My real day</span><button class="btn ghost" data-start="myday">Back</button></div>
+    <p class="note" style="margin:0 0 10px">Set the time and pick what you do. The list only has words from your ticked lessons. Your day is saved on this device.</p>
+    <div id="mdrows">${list.map(rowHtml).join('')}</div>
+    <div class="actions" style="justify-content:flex-start"><button class="btn ghost sm" id="mdadd">Add a row</button></div>
+    <div id="mdout"></div>`;
+  const read = () => [...view.querySelectorAll('.mdreal')].map(d => { const [slot, k] = d.querySelector('select').value.split(':'); return [d.querySelector('input').value || '12:00', slot, +k]; });
+  const draw = () => {
+    list = read(); store('hanzi-myday', list);
+    const rows = mdRealRows(list), para = mdPara(rows);
+    const text = '我的一天\n' + para.join('');
+    $('#mdout').innerHTML = rows.length ? `<div class="ditem" style="margin-top:14px"><b class="hz" style="font-size:1.3rem">我的一天 <span class="note">Wǒ de yì tiān · My day</span></b>
+      <div class="mdscript">${rows.map((r, i) => `<p><span class="hz">${para[i]}</span><span class="py">${i === 0 ? r.py.replace(/^wǒ /, 'wǒ měi tiān ') : r.py}</span><span class="en">${esc(i === 0 ? r.en.replace(/ at /, ' every day at ') : r.en)}</span></p>`).join('')}</div>
+      <div class="row">${hasSpeech() ? `<button class="btn ghost sm lplay" id="mdrplay">${SPEAK_SVG} Listen</button>` : ''}<button class="btn ghost sm" id="mdcopy">Copy the Chinese</button>
+        ${rows.length >= 3 ? '<button class="btn ghost sm" id="mdpe">Practise: easy</button><button class="btn sm" id="mdph">Practise: hard</button>' : ''}</div></div>` : '';
+    if ($('#mdrplay')) $('#mdrplay').onclick = () => sayLines(para.map(t => ['', t]), $('#mdrplay'));
+    if ($('#mdcopy')) $('#mdcopy').onclick = () => { try { navigator.clipboard.writeText(text).then(() => { $('#mdcopy').textContent = 'Copied'; }, () => {}); } catch (e) {} };
+    if ($('#mdpe')) { $('#mdpe').onclick = () => mdStart(rows, false, true); $('#mdph').onclick = () => mdStart(rows, true, true); }
+  };
+  const wire = () => view.querySelectorAll('.mdreal').forEach(d => { d.querySelector('input').onchange = draw; d.querySelector('select').onchange = draw; d.querySelector('.mdrm').onclick = () => { d.remove(); draw(); }; });
+  $('#mdadd').onclick = () => { const l = read(); $('#mdrows').insertAdjacentHTML('beforeend', rowHtml(['21:00', 'eve', 0], l.length)); wire(); draw(); };
+  wire(); draw();
+}
+
 // ---------- events ----------
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -2882,6 +3129,7 @@ document.addEventListener('click', e => {
   if (t.dataset.start) return start(t.dataset.start);
   if (t.dataset.char) return openChar(t.dataset.char);
   if (t.dataset.dread) return readDialog(+t.dataset.dread);
+  if (t.dataset.myday) return t.dataset.myday === 'real' ? myRealDay() : mdStart(MD_DAY, t.dataset.myday === 'hard');
   if (t.dataset.dplay) return playDialog(+t.dataset.dplay, t.dataset.role);
   if (t.id === 'dback') return dialogList();
   if (t.dataset.view) { Q = null; return t.dataset.view === 'chars' ? chars() : home(); }
