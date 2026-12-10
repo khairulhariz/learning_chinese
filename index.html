@@ -183,20 +183,15 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .ditem .preview{color:var(--muted);font-size:.92rem}
 .btn.sm{padding:5px 12px;font-size:.88rem}
 .guidelink{border:0;background:none;padding:6px 2px;font:inherit;font-style:italic;text-decoration:underline;text-underline-offset:3px;color:var(--jade);font-weight:600;cursor:pointer}
-.welcome{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--jade-soft);border:1px solid var(--jade);border-radius:var(--r);padding:12px 16px;margin-bottom:18px}
-.welcome>div:first-child{flex:1 1 240px}
-.welcome .row{display:flex;gap:8px}
-.guide{display:flex;flex-direction:column;gap:14px}
-.guide section{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
-.guide section.gstart{border-color:var(--jade);background:var(--jade-soft)}
-.guide h2{margin:0 0 8px;font-size:1.1rem;display:flex;gap:8px;align-items:baseline}
-.guide h2 .hz{font-family:var(--hanzi);color:var(--jade)}
-.guide p{margin:0 0 10px;line-height:1.55}
-.gsteps,.glist{margin:0 0 10px;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;line-height:1.5}
-.guide .row{display:flex;flex-wrap:wrap;gap:8px}
-.gtab{width:100%;border-collapse:collapse}
-.gtab td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.4}
-.gtab td.hz{font-family:var(--hanzi);font-size:1.4rem;color:var(--jade);width:1%;padding-right:12px}
+#tourback{position:fixed;inset:0;z-index:50}
+#tourhole{position:absolute;z-index:51;border-radius:12px;box-shadow:0 0 0 9999px rgb(0 0 0 / .55);outline:2px solid var(--jade);pointer-events:none;transition:all .25s}
+#tourtip{position:absolute;z-index:52;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 8px 28px rgb(0 0 0 / .25);transition:top .25s,left .25s}
+#tourtip::before{content:"";position:absolute;left:calc(var(--ax) - 8px);top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--card)}
+#tourtip.up::before{top:auto;bottom:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--card)}
+#tourtip b{display:block;font-size:1.05rem;margin:2px 0 4px}
+#tourtip p{margin:0 0 12px;line-height:1.5;font-size:.95rem}
+#tourtip .tstep{font-size:.75rem;color:var(--muted);font-weight:600;letter-spacing:.06em}
+#tourtip .row{display:flex;gap:8px;align-items:center}
 .mdtab{width:100%;border-collapse:collapse;margin:8px 0 12px}
 .mdtab td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .mdtab td span{display:block}
@@ -258,7 +253,6 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
     <button id="tab-guide" class="guidelink" data-view="guide">How to use</button>
   </header>
 
-  <div id="wslot"></div>
   <div class="settings">
     <div class="grp"><span class="label">Lessons</span>
       <label class="chip" title="Lesson 1: Hello"><input type="checkbox" id="les1" value="1" checked><span><span class="hz">第1课</span><span class="hz">你好</span></span></label>
@@ -2279,7 +2273,7 @@ const SKILLS = {recognise:['认','Recognise'], read:['读','Read'], listen:['听
 const MIX = ['meaning','recall','find','pinyin','tones','wordbuild','fill','situ','sentmean','build','meaning','find','fill','build'];
 
 // ---------- views ----------
-function setTab(v){ if (v !== 'home') $('#wslot').innerHTML = ''; document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v)); }
+function setTab(v){ document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v)); }
 function home(){
   setTab('home'); $('.settings').hidden = false;
   const nWeak = Object.keys(weak).length;
@@ -2288,8 +2282,6 @@ function home(){
     <span class="txt"><b>${nToday ? `Daily review · ${nToday} today` : 'Daily review · done for today'}</b>
     <small>${nToday ? `${dp.review.length} to review, ${dp.fresh.length} new. Items you miss come back sooner, items you know come back later.` : 'Nice work. Come back tomorrow for the next round.'}</small>
     <span class="stats"><span>${st ? `<b>${st}</b> day streak` : 'Start a streak today'}</span><span><b>${dp.known}</b> of ${dp.pool.length} learned</span><span><b>${dp.started}</b> started</span></span></span></button>`;
-  const welcome = store('hanzi-guide-seen') ? '' : `<div class="welcome" id="welcome"><div><b>New here?</b> Read the short guide on how to use 学中文: what to do every day, after a new lesson, and before a test.</div><div class="row"><button class="btn sm" data-view="guide">How to use</button><button class="btn ghost sm" id="gdhide">Hide</button></div></div>`;
-  $('#wslot').innerHTML = welcome;
   let h = `<div class="qgrid" style="margin-bottom:22px">${daily}
     <button class="qcard feature" data-start="mixed"><b>Mixed test</b><small>A bit of everything, like a real class quiz: meaning, pinyin, tones, gaps and sentence building.</small></button>
     <button class="qcard feature" data-start="examlist"><b>Class test practice</b><small>One full test with every question type from your quizzes, class test and mid-semester outline, including HSK-style listening. Words from the lessons you choose.</small></button>
@@ -2634,7 +2626,7 @@ function startDaily(){
 }
 
 function frame(inner){
-  $('.settings').hidden = true; $('#wslot').innerHTML = '';
+  $('.settings').hidden = true;
   const { i, items, name } = Q;
   return `<div class="quiz"><div class="qtop"><span class="label">${esc(name)} · ${i+1} / ${items.length}</span>
     <div class="bar"><i style="width:${i/items.length*100}%"></i></div>
@@ -3141,69 +3133,52 @@ function myRealDay(){
   wire(); draw();
 }
 
-// ---------- how to use ----------
-function guide(){
-  setTab('guide'); $('.settings').hidden = true; Q = null; window.scrollTo(0, 0);
-  const go = (id, label) => `<button class="btn ghost sm" data-start="${id}">${label}</button>`;
-  view.innerHTML = `<div class="guide">
-    <section class="gstart"><h2>Start here in 3 steps</h2>
-      <ol class="gsteps">
-        <li><b>Tick your lessons.</b> On the Quizzes tab, tick the lessons (第1课 to 第10课) you want to practise. Every quiz uses only the words from the ticked lessons.</li>
-        <li><b>Choose how many questions.</b> 10 is a quick round, 40 is a long one.</li>
-        <li><b>Pick a quiz.</b> If you are not sure, start with <b>Daily review</b>.</li>
-      </ol>
-      <div class="actions" style="justify-content:flex-start"><button class="btn" data-view="home">Go to the quizzes</button></div></section>
-
-    <section><h2><span class="hz">每天</span>Every day: Daily review</h2>
-      <p>About 10 to 20 questions a day. It brings back the words you are about to forget and adds about 10 new ones. Words you miss come back sooner and words you know come back later. Do it once a day to keep your streak going. You are done when it says <i>done for today</i>.</p>
-      ${go('daily', 'Start Daily review')}</section>
-
-    <section><h2><span class="hz">新课</span>After a new lesson in class</h2>
-      <ol class="gsteps">
-        <li>Tick <b>only the new lesson</b>.</li>
-        <li>Open the <b>Characters</b> tab. Tap each character to hear it and see its stroke order and words.</li>
-        <li>Do <b>Meaning</b>, then <b>Read it</b>, then <b>Listening</b>.</li>
-        <li>Do <b>Write it</b> to practise the strokes.</li>
-        <li>Do <b>Sentence builder</b> and <b>Dialogues</b> to use the words in real sentences.</li>
-      </ol></section>
-
-    <section><h2><span class="hz">考试</span>Before a class test</h2>
-      <p>Tick <b>every lesson the test covers</b>, then:</p>
-      <ul class="glist">
-        <li><b>Class test practice</b>: a full paper in the same format as your class test, with its parts and points. You can also do one part on its own.</li>
-        <li><b>Mixed test</b>: a quick mix of every question type.</li>
-        <li><b>My mistakes</b>: only the characters you got wrong before. It appears after your first mistakes.</li>
-      </ul>
-      <div class="row">${go('examlist', 'Class test practice')}${go('mixed', 'Mixed test')}</div></section>
-
-    <section><h2><span class="hz">练习</span>The quizzes</h2>
-      <p>They are grouped by skill, from easy to hard:</p>
-      <table class="gtab"><tbody>
-        <tr><td class="hz">认</td><td><b>Recognise</b><br>know what a character means and spot it among look-alikes</td></tr>
-        <tr><td class="hz">读</td><td><b>Read</b><br>pinyin, tones and whole sentences</td></tr>
-        <tr><td class="hz">听</td><td><b>Listen</b><br>hear a word or a question and pick the answer</td></tr>
-        <tr><td class="hz">用</td><td><b>Use in sentences</b><br>fill gaps, build sentences, and choose what to say in real situations</td></tr>
-        <tr><td class="hz">数</td><td><b>Numbers and money</b><br>prices, clock times and dates</td></tr>
-        <tr><td class="hz">说</td><td><b>Conversations</b><br>Dialogues and My day</td></tr>
-        <tr><td class="hz">写</td><td><b>Write</b><br>type Hanzi from English, and draw strokes in order</td></tr>
-      </tbody></table></section>
-
-    <section><h2><span class="hz">说</span>Speaking practice</h2>
-      <ul class="glist">
-        <li><b>Dialogues</b>: tap <b>Read</b> first. Then tap <b>Play as</b> one person. On your turn, say the line out loud and type it.</li>
-        <li><b>My day 我的一天</b>: a day from morning to night. <b>Easy</b> uses tiles and choices, and <b>Hard</b> makes you type everything. At the end you tell the whole day yourself. In <b>My real day</b> you put in your own times, and the app writes your script with pinyin and sound. It is good for a speaking video.</li>
-      </ul></section>
-
-    <section><h2>Good to know</h2>
-      <ul class="glist">
-        <li><b>Typing answers.</b> Type Hanzi with a Chinese keyboard, or type pinyin. Write tones as marks (lǎoshī) or numbers (lao3shi1). To skip tones, choose <i>Tones optional</i> on the Quizzes tab.</li>
-        <li><b>Sound.</b> Tap a speaker button to hear a word. If nothing plays, turn up the volume and add a Chinese voice in your phone's settings (Text to speech).</li>
-        <li><b>Stuck?</b> Tap <i>I don't know</i> or <i>Show pinyin</i>. You will see the answer, and the word will come back later.</li>
-        <li><b>Your progress</b> (streak, reviews, mistakes, My real day) is saved on this phone or computer only. Another device starts fresh.</li>
-        <li><b>Use it like an app.</b> In your phone's browser, choose <i>Add to Home Screen</i>. It then opens full screen and works without internet. Sound may still need internet.</li>
-      </ul></section>
-    <div class="actions"><button class="btn" data-view="home">Start practising</button></div>
-  </div>`;
+// ---------- first-time tour (tooltips pointing at each part of the screen) ----------
+const TOUR = [
+  { el:'.settings .grp:nth-child(1)', t:'Tick your lessons', d:'Tick the lessons you want to practise. Every quiz uses only words from the ticked lessons. After a new class, tick only the new lesson.' },
+  { el:'.settings .grp:nth-child(2)', t:'How many questions', d:'10 is a quick round, 40 is a long one.' },
+  { el:'.settings .grp:nth-child(3)', t:'Typing pinyin', d:'When you type pinyin, write tones as marks (lǎoshī) or numbers (lao3shi1). Choose Tones optional to skip them.' },
+  { el:'[data-start="daily"]', t:'Every day: Daily review', d:'Do this once a day. It brings back the words you are about to forget and adds about 10 new ones. Keep your streak going.' },
+  { el:'[data-start="examlist"]', t:'Before a class test', d:'Tick every lesson the test covers. Do a full paper in the class test format, or just one part. Mixed test is a quicker mix of everything.' },
+  { el:'.skills .skill:first-child h2', t:'Quizzes by skill', d:'The quizzes are grouped by skill, from easy to hard: 认 recognise, 读 read, 听 listen, 用 use, 数 numbers, 说 speak, 写 write. Scroll down to see them all.' },
+  { el:'[data-start="dialogs"]', t:'Speaking practice', d:'In Dialogues, read a conversation first, then play one person and say your lines. My day, just below, practises your whole day from morning to night.' },
+  { el:'#tab-chars', t:'All your characters', d:'Tap any character to hear it, see its stroke order and the words it is in.' },
+  { el:'#tab-guide', t:'You are ready', d:'Tap a speaker button to hear Chinese. If there is no sound, add a Chinese voice in your phone settings. Your progress is saved on this device only. Tap How to use any time to see this tour again.' },
+];
+let tourI = -1;
+function tourEnd(){
+  tourI = -1; store('hanzi-guide-seen', 1);
+  ['#tourhole', '#tourtip', '#tourback'].forEach(s => { const e = $(s); if (e) e.remove(); });
+  removeEventListener('resize', tourPlace);
+}
+function tourStart(){
+  Q = null; home(); tourI = 0;
+  if (!$('#tourback')) document.body.insertAdjacentHTML('beforeend', '<div id="tourback"></div><div id="tourhole"></div><div id="tourtip" role="dialog" aria-live="polite"></div>');
+  addEventListener('resize', tourPlace);
+  tourShow();
+}
+function tourShow(){
+  const s = TOUR[tourI], el = document.querySelector(s.el);
+  if (!el) { if (tourI < TOUR.length - 1) { tourI++; return tourShow(); } return tourEnd(); }
+  el.scrollIntoView({ block:'center' });
+  const last = tourI === TOUR.length - 1;
+  $('#tourtip').innerHTML = `<span class="tstep">${tourI + 1} / ${TOUR.length}</span><b>${s.t}</b><p>${s.d}</p>
+    <div class="row">${last ? '' : '<button class="btn ghost sm" id="tourskip">Skip</button>'}<span style="flex:1"></span>${tourI ? '<button class="btn ghost sm" id="tourprev">Back</button>' : ''}<button class="btn sm" id="tournext">${last ? 'Start learning' : 'Next'}</button></div>`;
+  tourPlace();
+  $('#tournext').focus({ preventScroll: true });
+}
+function tourPlace(){
+  if (tourI < 0) return;
+  const el = document.querySelector(TOUR[tourI].el); if (!el) return;
+  const r = el.getBoundingClientRect(), pad = 6, hole = $('#tourhole'), tip = $('#tourtip');
+  Object.assign(hole.style, { top:(r.top + scrollY - pad) + 'px', left:(r.left + scrollX - pad) + 'px', width:(r.width + pad * 2) + 'px', height:(r.height + pad * 2) + 'px' });
+  const tw = Math.min(340, innerWidth - 32); tip.style.width = tw + 'px'; const th = tip.offsetHeight;
+  let left = Math.min(Math.max(16, r.left + r.width / 2 - tw / 2), innerWidth - tw - 16);
+  const below = r.bottom + pad + 12 + th < innerHeight || r.top < th + 24;
+  tip.style.left = (left + scrollX) + 'px';
+  tip.style.top = (below ? r.bottom + pad + 12 + scrollY : r.top - pad - 12 - th + scrollY) + 'px';
+  tip.classList.toggle('up', !below);
+  tip.style.setProperty('--ax', Math.min(Math.max(18, r.left + r.width / 2 - left), tw - 18) + 'px');
 }
 
 // ---------- events ----------
@@ -3216,8 +3191,10 @@ document.addEventListener('click', e => {
   if (t.dataset.myday) return t.dataset.myday === 'real' ? myRealDay() : mdStart(MD_DAY, t.dataset.myday === 'hard');
   if (t.dataset.dplay) return playDialog(+t.dataset.dplay, t.dataset.role);
   if (t.id === 'dback') return dialogList();
-  if (t.dataset.view) { Q = null; if (t.dataset.view === 'guide') { store('hanzi-guide-seen', 1); return guide(); } return t.dataset.view === 'chars' ? chars() : home(); }
-  if (t.id === 'gdhide') { store('hanzi-guide-seen', 1); const w = $('#welcome'); if (w) w.remove(); return; }
+  if (t.dataset.view) { Q = null; if (t.dataset.view === 'guide') return tourStart(); return t.dataset.view === 'chars' ? chars() : home(); }
+  if (t.id === 'tournext') { if (tourI >= TOUR.length - 1) return tourEnd(); tourI++; return tourShow(); }
+  if (t.id === 'tourprev') { tourI--; return tourShow(); }
+  if (t.id === 'tourskip') return tourEnd();
   if (t.id === 'quit' || t.id === 'home') { Q = null; return home(); }
   if (t.id === 'next') { Q.i++; return render(); }
   if (t.id === 'dlgclose') { $('#dlg').close(); }
@@ -3235,6 +3212,8 @@ document.querySelectorAll('.settings input').forEach(inp => inp.addEventListener
 function updateCount(){ $('#poolcount').textContent = pools().ch.length + ' to learn'; }
 updateCount();
 home();
+if (!store('hanzi-guide-seen')) setTimeout(tourStart, 500);
+addEventListener('keydown', e => { if (e.key === 'Escape' && tourI >= 0) tourEnd(); });
 })();
 </script>
 
