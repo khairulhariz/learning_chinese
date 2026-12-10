@@ -2096,6 +2096,40 @@ const GEN = {
     return { type:'mc', keys:'', prompt:`<p class="q">What time is this?</p><p class="sent">${zh}</p>`,
       opts: shuffle([dig(H, M), ...nums]).map(x => ({label:x, val:x})), ans:dig(H, M), reveal: reveal(w), speak:zh };
   },
+  dates(P, used){
+    if (!lessons().includes(10)) throw NONE;
+    const EN_M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const EN_D = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    const mode = rnd(4), M = 1 + rnd(12), D = 1 + rnd(28), W = rnd(7);
+    const key = 'dt' + mode + M + '.' + D + '.' + (mode >= 2 ? W : '');
+    if (used.has(key)) { if (used.size > 200) throw NONE; return GEN.dates(P, used); } used.add(key);
+    const dz = (m, d) => numZh(m) + '月' + numZh(d) + '号', en = (m, d) => EN_M[m - 1] + ' ' + d;
+    const wz = w => '星期' + (w === 6 ? '天' : NUMS[w]);
+    const near = [[M, D % 28 + 1], [M % 12 + 1, D], [M, D > 10 ? D - 10 : D + 10], [M > 1 ? M - 1 : 12, D]];
+    if (D <= 12 && D !== M) near.unshift([D, M]);  // the classic trap: month and day swapped
+    const mc = (prompt, ans, opts, reveal, speak, hz = true) => ({ type:'mc', hz, small:hz, keys:'', prompt, ans, reveal, speak,
+      opts: shuffle([ans, ...[...new Set(opts)].filter(x => x !== ans).slice(0, 3)]).map(x => ({label:x, val:x})) });
+    const why = '<span class="why">Big to small: 月 first, then 号 (日 in writing), then 星期.</span>';
+    if (mode === 0) { const zh = dz(M, D);
+      return mc(`<p class="q">How do you say this date?</p><p class="sent" style="font-family:var(--body)">${en(M, D)}</p>`, zh,
+        [...(D <= 12 ? [numZh(D) + '月' + numZh(M) + '号'] : [numZh(D) + '号' + numZh(M) + '月']), ...shuffle(near).map(([m, d]) => dz(m, d))],
+        `<span class="hz">${zh}</span> <b>${timePy(zh).replace(" yuè", "yuè")}</b> <span>${en(M, D)}</span>${why}`, zh); }
+    if (mode === 1) { const zh = dz(M, D);
+      return mc(`<p class="q">What date is this?</p><p class="sent">${zh}</p>`, en(M, D), shuffle(near).map(([m, d]) => en(m, d)),
+        `<span class="hz">${zh}</span> <b>${timePy(zh).replace(" yuè", "yuè")}</b> <span>${en(M, D)}</span>`, zh, false); }
+    if (mode === 2) { const zh = wz(W), others = shuffle([0,1,2,3,4,5,6].filter(x => x !== W)).slice(0, 3);
+      return rnd(2)
+        ? mc(`<p class="q">How do you say this day?</p><p class="sent" style="font-family:var(--body)">${EN_D[W]}</p>`, zh, others.map(wz),
+            `<span class="hz">${zh}</span> <b>${pyOf(zh)}</b> <span>${EN_D[W]}</span>${W === 6 ? '<span class="why">Sunday is 星期天 in speech, 星期日 in writing.</span>' : ''}`, zh)
+        : mc(`<p class="q">Which day is this?</p><p class="sent">${zh}</p>`, EN_D[W], others.map(x => EN_D[x]),
+            `<span class="hz">${zh}</span> <b>${pyOf(zh)}</b> <span>${EN_D[W]}</span>`, zh, false); }
+    // mode 3: 前天 / 昨天 / 明天 / 后天 from today's date (the book's calendar drill, page 88)
+    const R = [['大前天',-3],['前天',-2],['昨天',-1],['明天',1],['后天',2],['大后天',3]], [word, off] = R[rnd(6)];
+    const d0 = 4 + rnd(21), ans = dz(M, d0 + off);
+    return mc(`<p class="q">今天${dz(M, d0)}，${wz(W)}。</p><p class="sent">${word}是几月几号？</p>`, ans,
+      shuffle([-3,-2,-1,1,2,3].filter(x => x !== off)).map(x => dz(M, d0 + x)),
+      `<span class="hz">${word}${dz(M, d0 + off)}</span> <b>${pyOf(word)}</b><span class="why">大前天 −3 · 前天 −2 · 昨天 −1 · 今天 · 明天 +1 · 后天 +2 · 大后天 +3</span>`, word + '是' + ans);
+  },
   recall(P, used){
     const c = pickFrom(P.ch, used, x => 'r'+x.h);
     return { type:'recall', keys:c.h, c, reveal:info(c) };
@@ -2169,6 +2203,7 @@ const QUIZZES = [
   {id:'build', name:'Sentence builder', d:'Put the word tiles in order to match the English.', skill:'use'},
   {id:'situ', name:'What do you say?', d:'Real situations from class and daily life. Pick the right reply.', skill:'use'},
   {id:'times', name:'Telling the time', d:'Read and say clock times: 点, 一刻, 半, 差五分九点, and 早上 / 上午 / 下午 / 晚上.', skill:'numbers'},
+  {id:'dates', name:'Telling the date', d:'Say dates and days: 七月二十二号, 星期三, and 昨天 / 明天 / 后天 from a calendar.', skill:'numbers'},
   {id:'prices', name:'Prices', d:'Read and say prices in 块 and 毛, like at a shop. Watch out for 两 and 二.', skill:'numbers'},
   {id:'dialogs', name:'Dialogues', d:'Read real conversations, then role-play them: type your lines in Hanzi or pinyin.', skill:'speak'},
   {id:'fromen', name:'Write from English', d:'See the English, type the Hanzi with your Chinese keyboard.', skill:'write'},
@@ -2252,8 +2287,9 @@ function start(id){
   const P = pools();
   let gens;
   if (id === 'prices' && !lessons().includes(4)) { view.innerHTML = '<div class="empty">Prices use Lesson 4. Tick 第4课 above, then start again.</div>'; return; }
+  if (id === 'dates' && !lessons().includes(10)) { view.innerHTML = '<div class="empty">Telling the date uses Lesson 10. Tick 第10课 above, then start again.</div>'; return; }
   if (id === 'times' && !lessons().includes(10)) { view.innerHTML = '<div class="empty">Telling the time uses Lesson 10. Tick 第10课 above, then start again.</div>'; return; }
-  const mix = [...MIX, ...(lessons().includes(4) ? ['prices', 'prices'] : []), ...(lessons().includes(10) ? ['times', 'times'] : [])];
+  const mix = [...MIX, ...(lessons().includes(4) ? ['prices', 'prices'] : []), ...(lessons().includes(10) ? ['times', 'dates'] : [])];
   if (id === 'mixed') gens = Array.from({length: qlen()}, (_, i) => mix[i % mix.length]);
   else if (id === 'weak') {
     const wk = Object.keys(weak).map(h => BY[h]).filter(Boolean);
