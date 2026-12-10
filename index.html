@@ -2253,8 +2253,8 @@ const QUIZZES = [
   {id:'times', name:'Telling the time', d:'Read and say clock times: 点, 一刻, 半, 差五分九点, and 早上 / 上午 / 下午 / 晚上.', skill:'numbers'},
   {id:'dates', name:'Telling the date', d:'Say dates and days: 七月二十二号, 星期三, and 昨天 / 明天 / 后天 from a calendar.', skill:'numbers'},
   {id:'prices', name:'Prices', d:'Read and say prices in 块 and 毛, like at a shop. Watch out for 两 and 二.', skill:'numbers'},
-  {id:'myday', name:'My day 我的一天', d:'A day from morning to night: build each sentence, answer questions you hear, then tell the whole day yourself. Or write your real day.', skill:'speak'},
   {id:'dialogs', name:'Dialogues', d:'Read real conversations, then role-play them: type your lines in Hanzi or pinyin.', skill:'speak'},
+  {id:'myday', name:'My day 我的一天', d:'A day from morning to night: build each sentence, answer questions you hear, then tell the whole day yourself. Or write your real day.', skill:'speak'},
   {id:'fromen', name:'Write from English', d:'See the English, type the Hanzi with your Chinese keyboard.', skill:'write'},
   {id:'write', name:'Write it', d:'Draw each character stroke by stroke. Stroke order is checked.', skill:'write'},
 ];
@@ -2841,8 +2841,8 @@ function bubble(x, me, extra = ''){
 const playButtons = (i, dg, cls = 'btn') => speakers(dg).map(w => `<button class="${cls}" data-dplay="${i}" data-role="${esc(w)}">Play as ${esc(w)}</button>`).join('');
 function dialogList(){
   setTab('home'); $('.settings').hidden = false; Q = null;
-  const max = Math.max(...lessons());
-  const list = DIALOGS.map((dg, i) => ({dg, i})).filter(({dg}) => dg.l <= max);
+  const ls = lessons();
+  const list = DIALOGS.map((dg, i) => ({dg, i})).filter(({dg}) => ls.includes(dg.l));
   view.innerHTML = `<div class="qtop" style="margin-bottom:12px"><span class="label">Dialogues · ${list.length}</span><button class="btn ghost" id="home">All quizzes</button></div>
     <p class="note" style="margin:0 0 12px">Read a conversation first, then role-play one side. On your turn, type your line in Hanzi or in pinyin (tone marks optional).</p>
     <div class="dlist">${list.map(({dg, i}) => `<div class="ditem"><div class="row"><b>${esc(dg.title)}</b><span class="note">${lname(dg.l)} · ${dg.lines.length} lines</span></div>
