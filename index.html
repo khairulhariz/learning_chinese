@@ -383,6 +383,9 @@ const WORDS = [
 // Sentences: tokens are the tiles for the sentence builder; the last token is punctuation.
 const SENTS = [
   // Lesson 10
+  [['我','中午','十二','点','半','吃','午饭','。'],'Wǒ zhōngwǔ shí\'èr diǎn bàn chī wǔfàn.','I eat lunch at 12:30 at noon.'],
+  [['我','晚上','七','点','吃','晚饭','。'],'Wǒ wǎnshang qī diǎn chī wǎnfàn.','I eat dinner at 7 in the evening.'],
+  [['我','下午','两','点','下课','。'],'Wǒ xiàwǔ liǎng diǎn xià kè.','My class finishes at 2 in the afternoon.'],
   [['现在','几','点','？'],'Xiànzài jǐ diǎn?','What time is it now?'],
   [['现在','七','点','一','刻','。'],'Xiànzài qī diǎn yí kè.',"It's a quarter past seven."],
   [['你','几','点','吃','早饭','？'],'Nǐ jǐ diǎn chī zǎofàn?','What time do you eat breakfast?'],
@@ -616,6 +619,11 @@ const SENTS = [
 
 // Fill the gap: ＿ marks the gap.
 const FILLS = [
+  ['＿七点我吃早饭。（7:00）','早上',['早上','中午','下午','晚上'],'Zǎoshang qī diǎn wǒ chī zǎofàn.','At 7 in the morning I eat breakfast.'],
+  ['＿十点半我上课。（10:30）','上午',['上午','中午','下午','晚上'],'Shàngwǔ shí diǎn bàn wǒ shàng kè.','At 10:30 in the morning I have class.'],
+  ['＿十二点半我吃午饭。（12:30）','中午',['中午','早上','下午','晚上'],'Zhōngwǔ shí\'èr diǎn bàn wǒ chī wǔfàn.','At 12:30 at noon I eat lunch.'],
+  ['＿三点我去图书馆。（15:00）','下午',['下午','上午','早上','中午'],'Xiàwǔ sān diǎn wǒ qù túshūguǎn.','At 3 in the afternoon I go to the library.'],
+  ['＿八点我吃晚饭。（20:00）','晚上',['晚上','早上','上午','中午'],'Wǎnshang bā diǎn wǒ chī wǎnfàn.','At 8 in the evening I eat dinner.'],
   ['现在七点一＿。','刻',['刻','点','半','差'],'Xiànzài qī diǎn yí kè.',"It's a quarter past seven."],
   ['我七点＿吃早饭。','半',['半','刻','差','分'],'Wǒ qī diǎn bàn chī zǎofàn.','I eat breakfast at half past seven.'],
   ['你什么＿上课？','时候',['时候','时间','星期','几点'],'Nǐ shénme shíhou shàng kè?','When do you have class?'],
@@ -728,6 +736,8 @@ const FILLS = [
 
 // What do you say?
 const SITS = [
+  ['It is 12:30 and you are going to eat. You say:','我中午十二点半吃午饭。',['我中午十二点半吃午饭。','我晚上十二点半吃早饭。','我早上十二点半吃晚饭。','我中午吃午饭十二点半。']],
+  ['It is 8 p.m. (20:00). You tell a friend the time:','现在晚上八点。',['现在晚上八点。','现在早上八点。','现在下午二十点。','现在上午八点。']],
   ['You want to know the time. You ask:','现在几点？',['现在几点？','现在几号？','现在星期几？','你几岁？']],
   ['It is 2:00. You say:','现在两点。',['现在两点。','现在二点。','现在是二点。','两点现在。']],
   ['You think the 25th is a Sunday, but you are not sure. You ask:','二十五号是星期天吧？',['二十五号是星期天吧？','二十五号是星期天啊！','二十五号星期天是。','二十五号是星期几？']],
@@ -1259,6 +1269,10 @@ const EXAM = [
     {d:[['','二十五号＿星期天，是星期六。']], o:['不是','不','没有'], a:0, en:"The 25th isn't a Sunday; it's a Saturday.", why:'Time sentences drop 是, but the negative needs 不是.'},
     {d:[['A','星期天咱们去颐和园，＿？'],['B','好啊！']], o:['怎么样','什么','几点'], a:0, en:'How about the Summer Palace on Sunday? / Great!'},
     {d:[['','＿五分九点。（8:55）']], o:['差','从','半'], a:0, en:'Five to nine.', why:'差 + minutes + the next hour.'},
+    {d:[['','我＿六点半起床。（6:30）']], o:['早上','晚上','下午'], a:0, en:'I get up at 6:30 in the morning.', why:'早上 is early morning, up to about 9.'},
+    {d:[['','＿十二点我吃午饭。（12:00）']], o:['中午','晚上','早上'], a:0, en:'At noon I eat lunch.', why:'中午 is around 12 to 1.'},
+    {d:[['','现在＿八点。（20:00）']], o:['晚上','早上','上午'], a:0, en:"It's 8 in the evening.", why:'Chinese uses 晚上八点, not 二十点, in speech.'},
+    {d:[['','我＿两点去图书馆。（14:00）']], o:['下午','上午','中午'], a:0, en:'I go to the library at 2 p.m.', why:'下午 is about 1 to 6.'},
   ]},
   {id:'t5', zh:'就划线部分提问', en:'Ask about the underlined part', pts:2, full:5, kind:'under', items:[
     {s:'我[很好]。', o:['你好吗？','你好呢？','我很好吗？'], a:0, p:'Nǐ hǎo ma?', en:'How are you?'},
@@ -1297,6 +1311,8 @@ const EXAM = [
     {s:'今天星期[三]。', o:['今天星期几？','今天几号？','今天星期什么？'], a:0, p:'Jīntiān xīngqī jǐ?', en:'What day is it today?', why:'A day of the week → 星期几.'},
     {s:'我[从上午八点到十二点]上课。', o:['你什么时候上课？','你在哪儿上课？','你明天上课吗？'], a:0, p:'Nǐ shénme shíhou shàng kè?', en:'When do you have class?', why:'A time span → 什么时候.'},
     {s:'咱们在[学校门口]见面。', o:['咱们在哪儿见面？','咱们几点见面？','咱们什么时候见面？'], a:0, p:'Zánmen zài nǎr jiàn miàn?', en:'Where shall we meet?', why:'A place → 哪儿.'},
+    {s:'我[中午]吃午饭。', o:['你什么时候吃午饭？','你吃什么？','你在哪儿吃午饭？'], a:0, p:'Nǐ shénme shíhou chī wǔfàn?', en:'When do you eat lunch?', why:'A time → 什么时候.'},
+    {s:'我[晚上十一点]睡觉。', o:['你什么时候睡觉？','你在哪儿睡觉？','你睡觉吗？'], a:0, p:'Nǐ shénme shíhou shuì jiào?', en:'When do you go to bed?', why:'A time → 什么时候 (or 几点).'},
     {s:'我的生日是[五月八号]。', o:['你的生日是几月几号？','你的生日是几点？','你的生日是星期几号？'], a:0, p:'Nǐ de shēngrì shì jǐ yuè jǐ hào?', en:'When is your birthday?', why:'A date → 几月几号.'},
   ]},
   {id:'t6', zh:'把词语整理成句子', en:'Rearrange the words into a sentence', pts:2, full:10, kind:'order', items:[]},  // filled from SENTS
@@ -1336,6 +1352,8 @@ const EXAM = [
     {d:[['A','你父亲在哪儿工作？'],['B','＿。']], note:'at a hospital', a:['他在医院工作','在医院工作','在医院','他在医院工作，他是医生'], py:['tā zài yīyuàn gōngzuò','zài yīyuàn gōngzuò','zài yīyuàn','tā zài yīyuàn gōngzuò, tā shì yīshēng'], en:'Where does your father work? / At a hospital.'},
     {d:[['A','你儿子今年几岁？'],['B','＿。']], note:'five', a:['他今年五岁','五岁','今年五岁'], py:['tā jīnnián wǔ suì','wǔ suì','jīnnián wǔ suì'], en:'How old is your son? / Five.'},
     {d:[['A','＿？'],['B','现在七点一刻。']], a:['现在几点'], py:['xiànzài jǐ diǎn'], en:"What time is it? / A quarter past seven."},
+    {d:[['A','你几点吃晚饭？'],['B','＿。']], note:'7 in the evening', a:['我晚上七点吃晚饭','晚上七点','晚上七点吃晚饭'], py:['wǒ wǎnshang qī diǎn chī wǎnfàn','wǎnshang qī diǎn','wǎnshang qī diǎn chī wǎnfàn'], en:'What time do you eat dinner? / At 7 p.m.'},
+    {d:[['A','你每天几点起床？'],['B','＿。']], note:'6:30 in the morning', a:['我早上六点半起床','早上六点半','六点半','我每天早上六点半起床'], py:['wǒ zǎoshang liù diǎn bàn qǐ chuáng','zǎoshang liù diǎn bàn','liù diǎn bàn','wǒ měi tiān zǎoshang liù diǎn bàn qǐ chuáng'], en:'What time do you get up? / 6:30 a.m.'},
     {d:[['A','你几点吃早饭？'],['B','＿。']], note:'7:30', a:['我七点半吃早饭','七点半','七点半吃早饭','我七点三十吃早饭'], py:['wǒ qī diǎn bàn chī zǎofàn','qī diǎn bàn','qī diǎn bàn chī zǎofàn','wǒ qī diǎn sānshí chī zǎofàn'], en:'What time do you eat breakfast? / At 7:30.'},
     {d:[['A','今天星期几？'],['B','＿。']], note:'Wednesday', a:['今天星期三','星期三'], py:['jīntiān xīngqīsān','xīngqīsān'], en:"What day is it? / Wednesday."},
     {d:[['A','星期天咱们去颐和园，怎么样？'],['B','＿！']], note:'great!', a:['好啊','好','行'], py:['hǎo a','hǎo','xíng'], en:'How about the Summer Palace on Sunday? / Great!'},
@@ -1620,6 +1638,9 @@ const LISTEN = [
     {d:[['男','二十五号是星期天吧？'],['女','不是，是星期六。']], q:'二十五号是星期几？', o:['星期六','星期天','星期五']},
     {d:[['女','咱们几点见面？'],['男','差五分九点，我在学校门口等你。']], q:'他们几点见面？', o:['八点五十五','九点五分','九点']},
     {d:[['男','你的生日是几月几号？'],['女','十月八号。']], q:'女的生日是几月几号？', o:['十月八号','八月十号','十月十八号']},
+    {d:[['女','你几点吃午饭？'],['男','中午十二点半。']], q:'男的什么时候吃午饭？', o:['中午十二点半','晚上十二点半','早上十点半']},
+    {d:[['男','你晚上几点睡觉？'],['女','晚上十一点。早上六点半起床。']], q:'女的几点起床？', o:['早上六点半','晚上十一点','上午十一点']},
+    {d:[['女','咱们下午去图书馆，怎么样？'],['男','好啊！下午两点，行吗？']], q:'他们什么时候去图书馆？', o:['下午两点','上午两点','晚上两点']},
   ]},
   {id:'h4', zh:'听短文', en:'Hear a short text, answer the questions', pts:2, full:7, kind:'lread', items:[]},
   {id:'h5', zh:'听问题选回答', en:'Hear a question, choose the best reply', pts:2, full:5, kind:'lqa', items:[  // hand-written pairs; app.html adds the question-and-answer pairs from the dialogues
@@ -1684,7 +1705,10 @@ const LISTEN = [
     {q:'星期天咱们去颐和园，怎么样？', a:'好啊！'},
     {q:'咱们在哪儿见面？', a:'在学校门口。'},
     {q:'你的生日是几月几号？', a:'我的生日是五月八号。'},
-    {q:'你什么时候下课？', a:'我十二点下课。'}]},
+    {q:'你什么时候下课？', a:'我十二点下课。'},
+    {q:'你几点吃晚饭？', a:'晚上七点。'},
+    {q:'你中午在哪儿吃饭？', a:'在学校食堂。'},
+    {q:'你早上几点起床？', a:'我早上六点半起床。'}]},
 ];
 
 
