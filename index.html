@@ -432,11 +432,20 @@ const WORDS = [
   ['马来西亚人','Mǎláixīyà rén','Malaysian (person)'], ['做作业','zuò zuòyè','to do homework'], ['房间号码','fángjiān hàomǎ','room number'], ['教汉语','jiāo Hànyǔ','to teach Chinese'],
   ['您几位','nín jǐ wèi','how many of you? (polite, e.g. in a restaurant)'], ['一张名片','yì zhāng míngpiàn','a name card'], ['看电影','kàn diànyǐng','to watch a film'], ['回国','huí guó','to go back to your country'],
   ['有课','yǒu kè','to have class'], ['上汉语课','shàng Hànyǔ kè','to have Chinese class'], ['等一下儿','děng yíxiàr','wait a moment'], ['看手机','kàn shǒujī','to look at your phone'], ['不行','bù xíng','no, not OK'],
+  // Lesson 9 (more)
+  ['想家','xiǎng jiā','to miss home'], ['当然想','dāngrán xiǎng','of course (I do / I want to)'], ['三口人','sān kǒu rén','three people (in a family)'], ['四口人','sì kǒu rén','four people (in a family)'],
+  ['六十岁','liùshí suì','sixty years old'], ['十岁','shí suì','ten years old'], ['今年几岁','jīnnián jǐ suì','how old this year? (children)'], ['我父亲','wǒ fùqin','my father'],
+  ['我母亲','wǒ mǔqin','my mother'], ['我父母','wǒ fùmǔ','my parents'], ['我的家人','wǒ de jiārén','my family'], ['想家人','xiǎng jiārén','to miss your family'],
+  ['两个儿子','liǎng ge érzi','two sons'], ['一个孩子','yí ge háizi','one child'], ['谁的孩子','shéi de háizi','whose child?'], ['真可爱','zhēn kě\'ài','really cute'],
+  ['公司经理','gōngsī jīnglǐ','company manager'], ['在医院工作','zài yīyuàn gōngzuò','to work at a hospital'], ['在公司工作','zài gōngsī gōngzuò','to work at a company'], ['不工作','bù gōngzuò','not to work, not working'],
+  ['商店售货员','shāngdiàn shòuhuòyuán','shop assistant'], ['我的名片','wǒ de míngpiàn','my name card'], ['爷爷奶奶','yéye nǎinai','grandpa and grandma'], ['父亲母亲','fùqin mǔqin','father and mother'],
+  ['喝水','hē shuǐ','to drink water'], ['回学校','huí xuéxiào','to go back to school'], ['回宿舍','huí sùshè','to go back to the dorm'], ['这是秘密','zhè shì mìmì','it\'s a secret'],
+  ['是独生女','shì dúshēngnǚ','to be an only daughter'], ['是独生子','shì dúshēngzǐ','to be an only son'], ['今年多大','jīnnián duō dà','how old this year?'], ['中国记者','Zhōngguó jìzhě','Chinese journalist'],
 ].map(([w,p,m]) => ({w,p,m}));
 
 // Sentences: tokens are the tiles for the sentence builder; the last token is punctuation.
 const SENTS = [
-  // Lesson 10
+  10,  // Lesson 10
   [['吃饭','的','时候','，','我','常常','看','手机','。'],'Chī fàn de shíhou, wǒ chángcháng kàn shǒujī.','When I eat, I often look at my phone.',['我吃饭的时候，常常看手机。']],
   [['上课','的','时候','，','老师','说','汉语','。'],'Shàng kè de shíhou, lǎoshī shuō Hànyǔ.','In class, the teacher speaks Chinese.',['老师上课的时候，说汉语。']],
   [['你','今天','有','汉语','课','吗','？'],'Nǐ jīntiān yǒu Hànyǔ kè ma?','Do you have Chinese class today?',['今天你有汉语课吗？']],
@@ -480,7 +489,7 @@ const SENTS = [
   [['你','的','生日','是','几','月','几','号','？'],'Nǐ de shēngrì shì jǐ yuè jǐ hào?',"When is your birthday?"],
   [['我','晚上','十一','点','睡觉','。'],'Wǒ wǎnshang shíyī diǎn shuì jiào.','I go to bed at 11 p.m.',['晚上十一点我睡觉。','晚上我十一点睡觉。']],
   [['明天','见','！'],'Míngtiān jiàn!','See you tomorrow!'],
-  // Lesson 9
+  9,  // Lesson 9
   [['你','想','不','想','家','？'],'Nǐ xiǎng bu xiǎng jiā?','Do you miss home?'],
   [['当然','想','。'],'Dāngrán xiǎng.','Of course I do.'],
   [['你','家','有','几','口','人','？'],'Nǐ jiā yǒu jǐ kǒu rén?','How many people are in your family?'],
@@ -511,7 +520,22 @@ const SENTS = [
   [['我','哥哥','家','有','三','口','人','。'],'Wǒ gēge jiā yǒu sān kǒu rén.',"My older brother's family has three people."],
   [['这','个','小孩','今年','六','岁','。'],'Zhège xiǎohái jīnnián liù suì.','This kid is six this year.',['今年这个小孩六岁。']],
   [['你','想','你','的','家人','吗','？'],'Nǐ xiǎng nǐ de jiārén ma?','Do you miss your family?'],
-  // Lesson 8
+  [['我','爷爷','今年','八十','岁','。'],'Wǒ yéye jīnnián bāshí suì.','My grandpa is eighty this year.',['今年我爷爷八十岁。']],
+  [['你','奶奶','多','大','年纪','？'],'Nǐ nǎinai duō dà niánjì?','How old is your grandma?'],
+  [['我','姐姐','是','售货员','。'],'Wǒ jiějie shì shòuhuòyuán.','My older sister is a shop assistant.'],
+  [['他','父亲','是','司机','。'],'Tā fùqin shì sījī.','His father is a driver.'],
+  [['我','是','独生子','，','我','没有','兄弟','姐妹','。'],'Wǒ shì dúshēngzǐ, wǒ méiyǒu xiōngdì jiěmèi.','I\'m an only son; I have no brothers or sisters.',['我没有兄弟姐妹，我是独生子。']],
+  [['我','哥哥','在','医院','工作','。'],'Wǒ gēge zài yīyuàn gōngzuò.','My older brother works at a hospital.'],
+  [['你','父母','做','什么','工作','？'],'Nǐ fùmǔ zuò shénme gōngzuò?','What do your parents do?'],
+  [['我','父母','都','是','教师','。'],'Wǒ fùmǔ dōu shì jiàoshī.','My parents are both teachers.'],
+  [['她','有','两','个','儿子','。'],'Tā yǒu liǎng ge érzi.','She has two sons.'],
+  [['这','是','我','的','名片','。'],'Zhè shì wǒ de míngpiàn.','This is my name card.'],
+  [['你','想','不','想','回','国','？'],'Nǐ xiǎng bu xiǎng huí guó?','Do you want to go back to your country?'],
+  [['我','很','想','我','的','家人','。'],'Wǒ hěn xiǎng wǒ de jiārén.','I really miss my family.'],
+  [['我','弟弟','今年','十','岁','。'],'Wǒ dìdi jīnnián shí suì.','My younger brother is ten this year.',['今年我弟弟十岁。']],
+  [['他','是','记者','，','他','在','中国','工作','。'],'Tā shì jìzhě, tā zài Zhōngguó gōngzuò.','He\'s a journalist; he works in China.',['他在中国工作，他是记者。']],
+  [['我','爷爷','奶奶','身体','都','很','好','。'],'Wǒ yéye nǎinai shēntǐ dōu hěn hǎo.','My grandpa and grandma are both in good health.'],
+  8,  // Lesson 8
   [['你','是','哪','国','人','？'],'Nǐ shì nǎ guó rén?','Which country are you from?'],
   [['你','叫','什么','名字','？'],'Nǐ jiào shénme míngzi?',"What's your name?"],
   [['我','姓','王','。'],'Wǒ xìng Wáng.','My surname is Wang.'],
@@ -545,7 +569,7 @@ const SENTS = [
   [['莉莉','跟','同屋','一起','去','书店','。'],'Lìli gēn tóngwū yìqǐ qù shūdiàn.','Lily goes to the bookshop with her roommate.'],
   [['我','很','累','，','我','要','睡觉','。'],'Wǒ hěn lèi, wǒ yào shuì jiào.',"I'm tired, I want to sleep.",['我要睡觉，我很累。']],
   [['我','每','天','晚上','做','作业','。'],'Wǒ měi tiān wǎnshang zuò zuòyè.','I do homework every evening.',['每天晚上我做作业。']],
-  // Lesson 7
+  7,  // Lesson 7
   [['这','台','电视','很','贵','。'],'Zhè tái diànshì hěn guì.','This TV is very expensive.'],
   [['我','喜欢','喝','茶','。'],'Wǒ xǐhuan hē chá.','I like drinking tea.'],
   [['我','不','喜欢','喝','咖啡','。'],'Wǒ bù xǐhuan hē kāfēi.',"I don't like drinking coffee."],
@@ -572,7 +596,7 @@ const SENTS = [
   [['她','的','眼睛','很','漂亮','。'],'Tā de yǎnjing hěn piàoliang.','Her eyes are beautiful.'],
   [['他','个子','很','高','。'],'Tā gèzi hěn gāo.','He is tall.'],
   [['宿舍','里','有','电视','吗','？'],'Sùshè li yǒu diànshì ma?','Is there a TV in the dorm?'],
-  // Lesson 6
+  6,  // Lesson 6
   [['我','来','介绍','一下儿','。'],'Wǒ lái jièshào yíxiàr.','Let me introduce.'],
   [['这','是','我','朋友','。'],'Zhè shì wǒ péngyou.','This is my friend.'],
   [['我','是','学生','，','我','学习','汉语','。'],'Wǒ shì xuésheng, wǒ xuéxí Hànyǔ.',"I'm a student, I study Chinese.",['我学习汉语，我是学生。']],
@@ -588,7 +612,7 @@ const SENTS = [
   [['这','是','我','的','女朋友','。'],'Zhè shì wǒ de nǚ péngyou.','This is my girlfriend.'],
   [['她','是','我们','的','老师','。'],'Tā shì wǒmen de lǎoshī.','She is our teacher.'],
   [['这儿','是','图书馆','。'],'Zhèr shì túshūguǎn.','This is the library.'],
-  // From the class test (Lesson 6 words only)
+  0,  // From the class test (Lesson 6 words only) (lessons below: from their words)
   [['我','和','我','姐姐','都','是','留学生','。'],'Wǒ hé wǒ jiějie dōu shì liúxuéshēng.','My older sister and I are both international students.',['我姐姐和我都是留学生。']],
   [['认识','你','很','高兴','。'],'Rènshi nǐ hěn gāoxìng.','Nice to meet you.',['很高兴认识你。']],
   [['你','好','吗','？'],'Nǐ hǎo ma?','How are you?'],
@@ -716,7 +740,7 @@ const SENTS = [
   [['我','弟弟','不','喝','酒','。'],'Wǒ dìdi bù hē jiǔ.',"My younger brother doesn't drink alcohol."],
   [['她','爱','喝','茶','。'],'Tā ài hē chá.','She loves drinking tea.'],
   [['我','哥哥','很','忙','，','我','也','很','忙','。'],'Wǒ gēge hěn máng, wǒ yě hěn máng.','My older brother is very busy, I am also very busy.'],
-].map(([t,p,m,a]) => ({t,p,m,alt: a && [t.join(''), ...a]}));  // optional 4th item: other word orders that are also correct
+].flatMap(function (x) { if (typeof x === 'number') { this.h = x; return []; } const [t,p,m,a] = x; return [{t,p,m,h:this.h,alt: a && [t.join(''), ...a]}]; }, {h:0});  // a number starts a lesson block; optional 4th item: other word orders that are also correct
 
 // Fill the gap: ＿ marks the gap.
 const FILLS = [
@@ -833,6 +857,39 @@ const FILLS = [
   ['老师的＿在哪儿？（office）','办公室',['办公室','宿舍','食堂','邮局'],'Lǎoshī de bàngōngshì zài nǎr?',"Where is the teacher's office?"],
   ['我朋友＿宿舍在七号楼。（friend’s）','的',['的','在','号','也'],'Wǒ péngyou de sùshè zài qī hào lóu.',"My friend's dormitory is in Building No. 7."],
   ['我们＿很累。','都',['都','吗','呢','们'],'Wǒmen dōu hěn lèi.','We are all very tired.'],
+  // Lesson 9 (more)
+  ['我家有四＿人：爸爸、妈妈、哥哥和我。','口',['口','个','岁','位'],'Wǒ jiā yǒu sì kǒu rén: bàba, māma, gēge hé wǒ.','There are four people in my family: Dad, Mum, my older brother and me.'],
+  ['你有没有兄弟＿？','姐妹',['姐妹','父母','孩子','儿子'],'Nǐ yǒu méiyǒu xiōngdì jiěmèi?','Do you have any brothers or sisters?'],
+  ['我爷爷今年八十＿。','岁',['岁','口','个','号'],'Wǒ yéye jīnnián bāshí suì.','My grandpa is eighty this year.'],
+  ['你今年多＿？','大',['大','几','什么','谁'],'Nǐ jīnnián duō dà?','How old are you this year?'],
+  ['这孩子今年＿岁？','几',['几','多','什么','哪'],'Zhè háizi jīnnián jǐ suì?','How old is this child?'],
+  ['他在商店工作，他是＿。','售货员',['售货员','医生','记者','教师'],'Tā zài shāngdiàn gōngzuò, tā shì shòuhuòyuán.','He works in a shop; he\'s a shop assistant.'],
+  ['我母亲在学校工作，她是＿。','教师',['教师','司机','售货员','大夫'],'Wǒ mǔqin zài xuéxiào gōngzuò, tā shì jiàoshī.','My mother works at a school; she\'s a teacher.'],
+  ['你哥哥做什么＿？','工作',['工作','名字','年纪','孩子'],'Nǐ gēge zuò shénme gōngzuò?','What does your older brother do?'],
+  ['我是公司＿。','职员',['职员','孩子','父母','年纪'],'Wǒ shì gōngsī zhíyuán.','I\'m a company employee.'],
+  ['A：你想家吗？B：我很＿家。','想',['想','是','在','有'],'Nǐ xiǎng jiā ma? Wǒ hěn xiǎng jiā.','Do you miss home? / I miss home a lot.'],
+  ['我没有兄弟姐妹，我是＿。（男）','独生子',['独生子','独生女','兄弟','孩子'],'Wǒ méiyǒu xiōngdì jiěmèi, wǒ shì dúshēngzǐ.','I have no brothers or sisters; I\'m an only son.'],
+  ['A：这是谁的＿？B：这是我大哥的儿子。','孩子',['孩子','名片','工作','年纪'],'Zhè shì shéi de háizi? Zhè shì wǒ dà gē de érzi.','Whose child is this? / It\'s my eldest brother\'s son.'],
+  ['我＿二十九岁。','今年',['今年','年纪','岁','口'],'Wǒ jīnnián èrshíjiǔ suì.','I\'m twenty-nine this year.'],
+  ['你父亲＿哪儿工作？','在',['在','是','有','去'],'Nǐ fùqin zài nǎr gōngzuò?','Where does your father work?'],
+  ['他今年＿岁？','几',['几','什么','谁','哪'],'Tā jīnnián jǐ suì?','How old is he this year?'],
+  ['我父亲是公司＿，他很忙。','经理',['经理','孩子','秘密','年纪'],'Wǒ fùqin shì gōngsī jīnglǐ, tā hěn máng.','My father is a company manager; he\'s very busy.'],
+  ['我母亲不＿，她在家。','工作',['工作','教师','年纪','医生'],'Wǒ mǔqin bù gōngzuò, tā zài jiā.','My mother doesn\'t work; she\'s at home.'],
+  ['你父母今年＿大年纪？','多',['多','几','什么','很'],'Nǐ fùmǔ jīnnián duō dà niánjì?','How old are your parents this year?'],
+  ['我爸爸的爸爸是我＿。','爷爷',['爷爷','奶奶','哥哥','儿子'],'Wǒ bàba de bàba shì wǒ yéye.','My dad\'s dad is my grandpa.'],
+  ['我爸爸的妈妈是我＿。','奶奶',['奶奶','爷爷','姐姐','女儿'],'Wǒ bàba de māma shì wǒ nǎinai.','My dad\'s mum is my grandma.'],
+  ['我父亲和母亲是我的＿。','父母',['父母','兄弟','姐妹','孩子'],'Wǒ fùqin hé mǔqin shì wǒ de fùmǔ.','My father and mother are my parents.'],
+  ['A：你今年多大？B：这是＿！','秘密',['秘密','名片','孩子','工作'],'Nǐ jīnnián duō dà? Zhè shì mìmì!','How old are you? / That\'s a secret!'],
+  ['我很想我的＿。','家人',['家人','年纪','岁','口'],'Wǒ hěn xiǎng wǒ de jiārén.','I really miss my family.'],
+  ['A：你想喝什么？B：我想喝＿。','水',['水','口','岁','年纪'],'Nǐ xiǎng hē shénme? Wǒ xiǎng hē shuǐ.','What would you like to drink? / Some water.'],
+  ['我＿喝水，我很渴。','想',['想','是','口','岁'],'Wǒ xiǎng hē shuǐ, wǒ hěn kě.','I want some water; I\'m thirsty.'],
+  ['他父亲在医院工作，是＿。','大夫',['大夫','司机','售货员','记者'],'Tā fùqin zài yīyuàn gōngzuò, shì dàifu.','His father works at a hospital; he\'s a doctor.'],
+  ['你是做什么工作＿？','的',['的','吗','口','岁'],'Nǐ shì zuò shénme gōngzuò de?','What do you do (for work)?'],
+  ['我的家人都在马来西亚，我很＿他们。','想',['想','是','有','口'],'Wǒ de jiārén dōu zài Mǎláixīyà, wǒ hěn xiǎng tāmen.','My family are all in Malaysia; I miss them a lot.'],
+  ['我家有爸爸、妈妈、姐姐和我，我家有＿口人。','四',['四','三','五','两'],'Wǒ jiā yǒu bàba, māma, jiějie hé wǒ, wǒ jiā yǒu sì kǒu rén.','My family has Dad, Mum, my older sister and me: four people.'],
+  ['爷爷和奶奶的儿子是我＿。','爸爸',['爸爸','哥哥','儿子','弟弟'],'Yéye hé nǎinai de érzi shì wǒ bàba.','Grandpa and Grandma\'s son is my dad.'],
+  ['小叶没有兄弟姐妹，她是＿。','独生女',['独生女','独生子','父母','司机'],'Xiǎo Yè méiyǒu xiōngdì jiěmèi, tā shì dúshēngnǚ.','Xiao Ye has no brothers or sisters; she\'s an only daughter.'],
+  ['你＿不想家？','想',['想','是','有','口'],'Nǐ xiǎng bu xiǎng jiā?','Do you miss home?'],
 ].map(([s,a,o,p,m]) => ({s,a,o,p,m}));
 
 // What do you say?
@@ -904,6 +961,41 @@ const SITS = [
   ["You are new on campus. Ask where BIT's library is:",'北京理工大学的图书馆在哪儿？',['北京理工大学的图书馆在哪儿？','北京理工大学在图书馆哪儿？','图书馆的北京理工大学在哪儿？','北京理工大学的图书馆去哪儿？']],
   ["You need to see your teacher. Ask where the teacher's office is:",'老师的办公室在哪儿？',['老师的办公室在哪儿？','办公室的老师在哪儿？','老师在办公室的哪儿？','老师的办公室去哪儿？']],
   ['You lost your passport. Ask where it is:','我的护照在哪儿？',['我的护照在哪儿？','你的护照在那儿。','我去护照。','护照多少钱？']],
+  // Lesson 9 (more)
+  ['Someone asks 你有没有兄弟姐妹? You have none. You say:','我没有兄弟姐妹。',['我没有兄弟姐妹。','我不是兄弟姐妹。','我有没有兄弟姐妹。','我兄弟姐妹没。']],
+  ['A friend asks 你父亲做什么工作? He is a doctor. You say:','他是医生。',['他是医生。','他在医生。','他做医院。','他有医生。']],
+  ['You want to ask what your friend\'s parents do. You say:','你父母做什么工作？',['你父母做什么工作？','你父母多大年纪？','你父母在哪儿？','你有没有父母？']],
+  ['You want to ask where a friend\'s mother works. You say:','你母亲在哪儿工作？',['你母亲在哪儿工作？','你母亲做什么工作？','你母亲多大年纪？','你母亲是哪国人？']],
+  ['Someone asks 你家有几口人? There are four of you. You say:','我家有四口人。',['我家有四口人。','我家有四个口人。','我家是四口。','我有四口家。']],
+  ['You are an only son. Someone asks about your brothers and sisters. You say:','我是独生子。',['我是独生子。','我是独生女。','我有兄弟。','我是儿子。']],
+  ['Your friend shows you a photo of a cute baby. You say:','这孩子真可爱！',['这孩子真可爱！','这孩子真高！','这孩子多大年纪？','这孩子是医生！']],
+  ['A friend asks 你想家吗? You miss home a lot. You say:','我很想家。',['我很想家。','我不想家。','我很家想。','我想很家。']],
+  ['You ask how old a friend\'s grandpa is. You say:','你爷爷多大年纪？',['你爷爷多大年纪？','你爷爷几岁？','你爷爷有几口人？','你爷爷做什么？']],
+  ['Someone asks 你父母身体好吗? They are both well. You say:','他们身体都很好。',['他们身体都很好。','他们身体很都好。','他们都很身体好。','他们身体好都很。']],
+  ['Your father is a manager at a company. You say:','我父亲是公司经理。',['我父亲是公司经理。','我父亲在公司经理。','我父亲是经理公司。','我父亲有公司经理。']],
+  ['Someone asks 他是谁? He is your older brother\'s son. You say:','他是我哥哥的儿子。',['他是我哥哥的儿子。','他是我儿子的哥哥。','他是我的哥哥儿子。','他是哥哥我的儿子。']],
+  ['You ask a five-year-old girl how old she is. You say:','你几岁？',['你几岁？','您多大年纪？','你几口人？','你几个岁？']],
+  ['Someone asks 你今年多大? You are 31. You say:','我今年三十一岁。',['我今年三十一岁。','我今年三十一个。','我三十一岁今年。','我今年是三十一口。']],
+  ['Your older sister works in a shop, selling things. You say:','我姐姐是售货员。',['我姐姐是售货员。','我姐姐是司机。','我姐姐是记者。','我姐姐是大夫。']],
+  ['Your father drives a car for his job. You say:','我父亲是司机。',['我父亲是司机。','我父亲是记者。','我父亲是经理。','我父亲是教师。']],
+  ['You are a journalist. Someone asks 你是做什么工作的? You say:','我是记者。',['我是记者。','我是司机。','我记者是。','我在记者工作。']],
+  ['You want to go back to Malaysia for the holidays. You say:','我想回马来西亚。',['我想回马来西亚。','我想马来西亚回。','我回想马来西亚。','我想回家马来西亚。']],
+  ['A friend asks 你想喝什么? You only want water. You say:','我想喝水。',['我想喝水。','我想水喝。','我喝想水。','我水想喝。']],
+  ['You want to know if a friend has any brothers or sisters. You ask:','你有没有兄弟姐妹？',['你有没有兄弟姐妹？','你是不是兄弟姐妹？','你有兄弟姐妹没有吗？','你兄弟姐妹有几口人？']],
+  ['Your mother is a teacher. You say:','我母亲是教师。',['我母亲是教师。','我母亲是学生。','我母亲是经理。','我母亲是司机。']],
+  ['Someone asks 你母亲工作吗? She doesn\'t work. You say:','她不工作。',['她不工作。','她没工作吗。','她工作不。','她不是工作。']],
+  ['You show a photo of your father and mother. You say:','这是我父母。',['这是我父母。','这是我兄弟姐妹。','这是我孩子。','这是我名片。']],
+  ['A colleague asks whose child this is. He is your son. You say:','这是我儿子。',['这是我儿子。','这是我女儿。','这是我父亲。','这是我弟弟。']],
+  ['Someone asks 你哥哥做什么工作? He works at a company. You say:','他是公司职员。',['他是公司职员。','他在公司职员。','他是职员公司。','他做公司。']],
+  ['You see a child and want to ask whose child it is. You say:','这是谁的孩子？',['这是谁的孩子？','这是谁孩子的？','这是孩子的谁？','谁是这的孩子？']],
+  ['Your friend has been far from home for a long time. You ask if they miss home:','你想不想家？',['你想不想家？','你想没想家吗？','你家想不想？','你想家不想吗？']],
+  ['Your friend\'s family is father, mother, two younger brothers and your friend. You say:','他家有五口人。',['他家有五口人。','他家有四口人。','他家有三口人。','他家有两口人。']],
+  ['Your father is 60. A friend asks 你父亲今年多大年纪? You say:','他今年六十岁。',['他今年六十岁。','他今年六十口。','他今年六十年纪。','他六十岁今年。']],
+  ['You tell your teacher that you really miss your family. You say:','我很想我的家人。',['我很想我的家人。','我很家人想。','我想很我的家人。','我的家人很想我。']],
+  ['Someone asks 你是独生女吗? You have an older brother. You say:','不是，我有一个哥哥。',['不是，我有一个哥哥。','是，我有一个哥哥。','不是，我是独生女。','没有，我有一个哥哥。']],
+  ['Someone asks where your mother works. She is a doctor. You say:','她在医院工作。',['她在医院工作。','她在学校工作。','她在商店工作。','她在医院学习。']],
+  ['A new colleague gives you a name card. You say:','谢谢！',['谢谢！','对不起！','这是秘密。','没关系。']],
+  ['You point at your dad\'s dad in a photo. You say:','这是我爷爷。',['这是我爷爷。','这是我奶奶。','这是我儿子。','这是我哥哥。']],
 ].map(([q,a,o]) => ({q,a,o}));
 
 // Dialogues: [title, [[speaker, Hanzi, pinyin, English], ...]]. Speakers are role names shown in English.
@@ -1896,7 +1988,7 @@ function split(str){ // longest-match split into units (other characters pass th
 const lessonOf = str => Math.max(0, ...split(str).map(u => BY[u] ? BY[u].l : 0));
 const kind = c => c.n === 1 ? 'character' : 'word';
 WORDS.forEach(w => w.l = lessonOf(w.w));
-SENTS.forEach(s => { s.text = s.t.join(''); s.l = lessonOf(s.text); });
+SENTS.forEach(s => { s.text = s.t.join(''); s.l = Math.max(s.h || 0, lessonOf(s.text)); });
 FILLS.forEach(f => f.l = lessonOf(f.s.replace('＿', f.a) + f.o.join('')));
 SITS.forEach(s => s.l = lessonOf(s.a + s.o.join('') + s.q));
 
@@ -1982,13 +2074,14 @@ const lfull = l => `第${l}课 ${LNAME[l][0]} · ${LNAME[l][1]}`;
 function lessons(){ return LESSONS.filter(n => $('#les'+n).checked); }
 function qlen(){ return +document.querySelector('input[name="len"]:checked').value; }
 function pools(){
-  const ls = lessons(), max = Math.max(...ls);
+  const ls = lessons();
   return {
     ch: CH.filter(c => ls.includes(c.l)),
-    words: WORDS.filter(w => w.l <= max && split(w.w).some(u => BY[u] && ls.includes(BY[u].l))),
-    sents: SENTS.filter(s => s.l <= max),
-    fills: FILLS.filter(f => f.l <= max),
-    sits: SITS.filter(s => s.l <= max),
+    // only the ticked lessons: each item belongs to the newest lesson it uses
+    words: WORDS.filter(w => ls.includes(w.l)),
+    sents: SENTS.filter(s => ls.includes(s.l)),
+    fills: FILLS.filter(f => ls.includes(f.l)),
+    sits: SITS.filter(s => ls.includes(s.l)),
   };
 }
 function distractChars(target, n, avoid = () => false){
@@ -2186,7 +2279,7 @@ const GEN = {
   },
   wordbuild(P, used){
     const ws = P.words.filter(w => split(w.w).length >= 2 && !/^(.)\1$/.test(w.w));
-    const w = pickFrom(ws.length ? ws : WORDS, used, x => 'w'+x.w);
+    const w = pickFrom(ws, used, x => 'w'+x.w);
     const parts = split(w.w);
     const idxs = parts.map((u,i) => BY[u] && P.ch.includes(BY[u]) ? i : -1).filter(i => i >= 0);
     const i = idxs.length ? idxs[rnd(idxs.length)] : parts.findIndex(u => BY[u]);
@@ -2212,14 +2305,14 @@ const GEN = {
   },
   sentmean(P, used){
     const s = pickFrom(P.sents, used, x => 'e'+x.text);
-    const others = shuffle(SENTS.filter(x => x !== s)).slice(0, 3).map(x => x.m);
+    const others = [...new Set([...shuffle(P.sents), ...shuffle(SENTS)].filter(x => x !== s && x.m !== s.m).map(x => x.m))].slice(0, 3);
     return { type:'mc', keys:s.text, prompt:`<p class="q">What does this sentence mean?</p><p class="sent">${s.text}</p>`,
       opts: shuffle([s.m, ...others]).map(m => ({label:esc(m), val:m})), ans:s.m,
       reveal:`<span class="hz">${s.text}</span> <b>${s.p}</b>`, speak:s.text };
   },
   build(P, used){
     const ss = P.sents.filter(s => s.t.length >= 3);
-    const s = pickFrom(ss.length ? ss : P.sents, used, x => 'b'+x.text);
+    const s = pickFrom(ss, used, x => 'b'+x.text);
     return { type:'build', keys:s.text, s };
   },
   prices(P, used){
