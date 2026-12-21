@@ -183,6 +183,9 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
 .ditem .preview{color:var(--muted);font-size:.92rem}
 .btn.sm{padding:5px 12px;font-size:.88rem}
 .guidelink{border:0;background:none;padding:6px 2px;font:inherit;font-style:italic;text-decoration:underline;text-underline-offset:3px;color:var(--jade);font-weight:600;cursor:pointer}
+.hlinks{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+.sharemsg{flex-basis:100%;color:var(--muted);font-size:.9rem}
+.sharemsg a{color:var(--jade);word-break:break-all}
 #tourback{position:fixed;inset:0;z-index:50}
 #tourhole{position:absolute;z-index:51;border-radius:12px;box-shadow:0 0 0 9999px rgb(0 0 0 / .55);outline:2px solid var(--jade);pointer-events:none;transition:all .25s}
 #tourtip{position:absolute;z-index:52;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 8px 28px rgb(0 0 0 / .25);transition:top .25s,left .25s}
@@ -250,7 +253,11 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
       <button id="tab-quiz" role="tab" aria-selected="true" data-view="home">Quizzes</button>
       <button id="tab-chars" role="tab" aria-selected="false" data-view="chars">Characters</button>
     </nav>
-    <button id="tab-guide" class="guidelink" data-view="guide">How to use</button>
+    <div class="hlinks">
+      <button id="tab-guide" class="guidelink" data-view="guide">How to use</button>
+      <button id="share" class="guidelink" type="button">Share app</button>
+      <span id="sharemsg" class="sharemsg" role="status" aria-live="polite" hidden></span>
+    </div>
   </header>
 
   <div class="settings">
@@ -3341,6 +3348,17 @@ updateCount();
 home();
 if (!store('hanzi-guide-seen')) setTimeout(tourStart, 500);
 addEventListener('keydown', e => { if (e.key === 'Escape' && tourI >= 0) tourEnd(); });
+// Share: the phone's own share sheet where there is one, otherwise copy the link.
+const SITE = 'https://khairulhariz.github.io/learning_chinese/';
+$('#share').addEventListener('click', async () => {
+  const msg = $('#sharemsg'), data = { title: 'Learning Chinese', text: 'Free practice for beginner Mandarin: quizzes, listening, dialogues and stroke-order writing.', url: SITE };
+  const say = h => { msg.innerHTML = h; msg.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => { msg.hidden = true; }, 8000); };
+  if (navigator.share) {
+    try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(SITE); say('Link copied. Paste it in a chat to share: <a href="' + SITE + '">' + SITE + '</a>'); }
+  catch (e) { say('Copy this link to share: <a href="' + SITE + '">' + SITE + '</a>'); }
+});
 })();
 </script>
 
