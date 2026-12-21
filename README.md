@@ -2,6 +2,8 @@
 
 Free practice for beginner Mandarin: a daily review that brings back what you miss (spaced repetition), quizzes for meaning, pinyin, tones and listening, sentence building, prices, dialogues, class test practice and stroke-order writing practice. It covers lessons 1 to 10 of 汉语口语速成 入门篇 (Short-term Spoken Chinese, Threshold).
 
+The `audio/` folder holds the class recordings for lessons 9 and 10, played on the Dialogues page.
+
 Open `index.html` in any browser, or visit https://khairulhariz.github.io/hanzi-drills/. No sign-in needed. Your mistakes are saved only in your own browser.
 
 
