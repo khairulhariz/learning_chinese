@@ -1216,6 +1216,8 @@ const SENTS = [
   [['她','是','我','爷爷','的','孙女','。'],'Tā shì wǒ yéye de sūnnǚ.','She is my grandpa\'s granddaughter.'],
   [['我','老婆','是','护士','。'],'Wǒ lǎopo shì hùshi.','My wife is a nurse.'],
   [['我','老公','在','公司','工作','。'],'Wǒ lǎogōng zài gōngsī gōngzuò.','My husband works at a company.'],
+  8,  // Lesson 8 (more)
+  [['我','的','电话','号码','是','82307531','。'],'Wǒ de diànhuà hàomǎ shì bā èr sān líng qī wǔ sān yāo.','My phone number is 82307531.'],
 ].flatMap(function (x) { if (typeof x === 'number') { this.h = x; return []; } const [t,p,m,a] = x; return [{t,p,m,h:this.h,alt: a && [t.join(''), ...a]}]; }, {h:0});  // a number starts a lesson block; optional 4th item: other word orders that are also correct
 
 // Fill the gap: ＿ marks the gap.
