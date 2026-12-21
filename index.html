@@ -1870,9 +1870,10 @@ function pools(){
   return {
     ch: CH.filter(c => ls.includes(c.l)),
     words: WORDS.filter(w => w.l <= max && split(w.w).some(u => BY[u] && ls.includes(BY[u].l))),
-    sents: SENTS.filter(s => s.l <= max),
-    fills: FILLS.filter(f => f.l <= max),
-    sits: SITS.filter(s => s.l <= max),
+    // sentences, gap-fills and situations come only from the ticked lessons (not every lesson up to the highest one)
+    sents: SENTS.filter(s => ls.includes(s.l)),
+    fills: FILLS.filter(f => ls.includes(f.l)),
+    sits: SITS.filter(s => ls.includes(s.l)),
   };
 }
 function distractChars(target, n, avoid = () => false){
@@ -2096,7 +2097,8 @@ const GEN = {
   },
   sentmean(P, used){
     const s = pickFrom(P.sents, used, x => 'e'+x.text);
-    const others = shuffle(SENTS.filter(x => x !== s)).slice(0, 3).map(x => x.m);
+    // wrong answers: other sentences from the ticked lessons first, other lessons only if there are too few
+    const others = uniq([...shuffle(P.sents), ...shuffle(SENTS)].filter(x => x !== s && x.m !== s.m).map(x => x.m)).slice(0, 3);
     return { type:'mc', keys:s.text, prompt:`<p class="q">What does this sentence mean?</p><p class="sent">${s.text}</p>`,
       opts: shuffle([s.m, ...others]).map(m => ({label:esc(m), val:m})), ans:s.m,
       reveal:`<span class="hz">${s.text}</span> <b>${s.p}</b>`, speak:s.text };
