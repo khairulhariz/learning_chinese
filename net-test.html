@@ -46,9 +46,9 @@ When it finishes, tap <b>Copy results</b> and send them to Hariz (or send a scre
 // Which places can the drills app send anonymous usage data to from inside China?
 // Each check loads a small address 3 times. Green = reached every time, yellow = sometimes or slow, red = never.
 // Fill in CF_URL and SB_URL/SB_KEY once the free accounts exist. ?cf=...&sb=...&key=... in the page link overrides them.
-const CF_URL = '';   // Cloudflare Worker, e.g. https://hanzi-test.yourname.workers.dev
-const SB_URL = '';   // Supabase project URL, e.g. https://abcdefgh.supabase.co
-const SB_KEY = '';   // Supabase "anon" / "publishable" key (safe to be public; never put the secret key here)
+const CF_URL = 'https://cool-wind-f299.learningchinese.workers.dev';   // Cloudflare Worker, e.g. https://hanzi-test.yourname.workers.dev
+const SB_URL = 'https://hdlkyqsszxdipdglvori.supabase.co';   // Supabase project URL, e.g. https://abcdefgh.supabase.co
+const SB_KEY = 'sb_publishable_L5aDRr92HzLh6dHJ5_YHAA_W5Oh5fCX';   // Supabase "anon" / "publishable" key (safe to be public; never put the secret key here)
 
 const q = new URLSearchParams(location.search);
 const cf = (q.get('cf') || CF_URL).replace(/\/+$/, '');
