@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Connection test · Learning Chinese</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;background:#f7f8f6;color:#1d2a26;font:16px/1.45 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px;color:#1e6b58}
+.zh{color:#5b6b66;font-size:14px}
+.note{background:#fff7e0;border:1px solid #f0d58a;border-radius:10px;padding:10px 12px;margin:14px 0}
+.row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #dfe5e2;border-radius:12px;padding:12px 14px;margin:10px 0}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;background:#c9d1ce}
+.dot.wait{background:#c9d1ce;animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.35}}
+.dot.green{background:#1f9d55}.dot.yellow{background:#e0a800}.dot.red{background:#d64545}.dot.grey{background:#c9d1ce}
+.name{font-weight:600}.detail{font-size:14px;color:#5b6b66}
+.row div{min-width:0}
+button{font:inherit;border:0;border-radius:10px;padding:11px 16px;background:#1e6b58;color:#fff;cursor:pointer;margin:6px 8px 0 0}
+button.ghost{background:#e4ece9;color:#1e6b58}
+#summary{font-weight:600;margin-top:14px}
+#copied{color:#1f9d55;font-size:14px}
+a{color:#1e6b58}
+</style>
+</head>
+<body>
+<main>
+<h1>Connection test</h1>
+<div class="zh">网络测试 · Takes about 30 seconds</div>
+
+<div class="note"><b>Please turn your VPN off first</b>, then tap <b>Run test</b>.<br>
+<span class="zh">请先关闭 VPN，然后点击 “Run test”。</span><br>
+When it finishes, tap <b>Copy results</b> and send them to Hariz (or send a screenshot).</div>
+
+<div id="rows"></div>
+<div id="summary"></div>
+<button id="run">Run test</button><button id="copy" class="ghost" hidden>Copy results</button> <span id="copied"></span>
+<p class="detail">This page only checks whether a few websites can be reached from your network. It does not collect or send anything about you.
+<a href="./">Back to Learning Chinese</a></p>
+</main>
+<script>
+// Which places can the drills app send anonymous usage data to from inside China?
+// Each check loads a small address 3 times. Green = reached every time, yellow = sometimes or slow, red = never.
+// Fill in CF_URL and SB_URL/SB_KEY once the free accounts exist. ?cf=...&sb=...&key=... in the page link overrides them.
+const CF_URL = '';   // Cloudflare Worker, e.g. https://hanzi-test.yourname.workers.dev
+const SB_URL = '';   // Supabase project URL, e.g. https://abcdefgh.supabase.co
+const SB_KEY = '';   // Supabase "anon" / "publishable" key (safe to be public; never put the secret key here)
+
+const q = new URLSearchParams(location.search);
+const cf = (q.get('cf') || CF_URL).replace(/\/+$/, '');
+const sb = (q.get('sb') || SB_URL).replace(/\/+$/, '');
+const sbKey = q.get('key') || SB_KEY;
+
+const CHECKS = [
+  {id: 'cf', name: 'Cloudflare', what: 'Option 1 for storing app usage', url: cf && cf + '/'},
+  {id: 'sb', name: 'Supabase', what: 'Option 2 for storing app usage', url: sb && sb + '/rest/v1/',
+   // With the key we can also check that Supabase really answers (not just that the address loads).
+   deep: sb && sbKey ? () => fetch(sb + '/auth/v1/health?nettest=' + Date.now(), {headers: {apikey: sbKey}, cache: 'no-store'}).then(r => r.ok) : null},
+  {id: 'cn', name: 'Baidu (control)', what: 'Should be green. Checks that your internet works.', url: 'https://www.baidu.com/favicon.ico'},
+  {id: 'vpn', name: 'Google (VPN check)', what: 'Should be red. Green means your VPN is still on.', url: 'https://www.google.com/generate_204', vpn: true},
+];
+
+const TRIES = 3, TIMEOUT = 10000, SLOW = 3000;
+const rows = document.getElementById('rows');
+for (const c of CHECKS) {
+  const r = document.createElement('div'); r.className = 'row';
+  r.innerHTML = '<span class="dot"></span><div><div class="name"></div><div class="detail"></div></div>';
+  r.querySelector('.name').textContent = c.name;
+  r.querySelector('.detail').textContent = c.url ? c.what : 'Not set up yet';
+  rows.appendChild(r); c.el = r;
+}
+function show(c, colour, text) { c.el.querySelector('.dot').className = 'dot ' + colour; c.el.querySelector('.detail').textContent = text; }
+
+// One try: any answer at all (even an error page) means the address was reached. A block shows up as a failure or a timeout.
+async function once(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), TIMEOUT), t0 = performance.now();
+  try {
+    await fetch(url + (url.includes('?') ? '&' : '?') + 'nettest=' + Date.now() + Math.random().toString(36).slice(2, 6),
+      {mode: 'no-cors', cache: 'no-store', signal: ctl.signal});
+    return Math.round(performance.now() - t0);
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+
+async function check(c) {
+  if (!c.url) { show(c, 'grey', 'Not set up yet'); c.result = 'not set up'; return; }
+  show(c, 'wait', 'Checking…');
+  const times = [];
+  for (let i = 0; i < TRIES; i++) times.push(await once(c.url));
+  const ok = times.filter(x => x !== null), avg = ok.length ? Math.round(ok.reduce((a, b) => a + b, 0) / ok.length) : 0;
+  let deep = null;
+  if (c.deep && ok.length) { try { deep = await c.deep(); } catch (e) { deep = false; } }
+  let colour = ok.length === TRIES && avg < SLOW ? 'green' : ok.length ? 'yellow' : 'red';
+  if (deep === false && colour === 'green') colour = 'yellow';
+  let text = ok.length ? `Reached ${ok.length}/${TRIES} times, about ${avg} ms` : `Blocked: not reached in ${TRIES} tries`;
+  if (deep !== null) text += deep ? ', database answered' : ', database did not answer';
+  if (c.vpn) { colour = ok.length ? 'yellow' : 'green'; text = ok.length ? 'Your VPN looks ON. Turn it off and run again.' : 'Good: VPN is off'; }
+  show(c, colour, text); c.colour = colour; c.result = text;
+}
+
+document.getElementById('run').onclick = async () => {
+  const btn = document.getElementById('run'); btn.disabled = true; btn.textContent = 'Testing…';
+  document.getElementById('summary').textContent = ''; document.getElementById('copy').hidden = true;
+  for (const c of CHECKS) c.el.querySelector('.dot').className = 'dot';
+  // Run the control and VPN check alongside, but the two options one after another so they don't slow each other.
+  await Promise.all([check(CHECKS[2]), check(CHECKS[3]), check(CHECKS[0]).then(() => check(CHECKS[1]))]);
+  const vpnOn = CHECKS[3].colour === 'yellow', netOk = CHECKS[2].colour !== 'red';
+  document.getElementById('summary').textContent = vpnOn ? 'Your VPN seems to be on, so this result does not count. Please turn it off and run again.'
+    : !netOk ? 'Your internet does not seem to work right now. Please try again later.' : 'Done. Thank you! 谢谢！';
+  btn.disabled = false; btn.textContent = 'Run again'; document.getElementById('copy').hidden = false;
+};
+
+document.getElementById('copy').onclick = async () => {
+  const ua = navigator.userAgent, os = /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'other';
+  const browser = /MicroMessenger/.test(ua) ? 'WeChat' : /EdgA?\//.test(ua) ? 'Edge' : /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'other';
+  const lines = ['Connection test ' + new Date().toLocaleString(), os + ', ' + browser];
+  for (const c of CHECKS) lines.push(`${c.name}: ${(c.colour || 'grey').toUpperCase()} (${c.result || ''})`);
+  const text = lines.join('\n');
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  document.getElementById('copied').textContent = 'Copied. Paste it in WeChat to Hariz.';
+};
+</script>
+</body>
+</html>

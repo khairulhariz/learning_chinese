@@ -12,6 +12,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // Connection test page (net-test.html): never cache it or what it checks, or results would be wrong.
+  if (/net-test\.html|[?&]nettest=/.test(req.url)) return;
   // Sound: leave online audio and partial (Range) requests to the browser. Caching them here broke playback.
   if (req.headers.has('range') || /youdao\.com|translate_tts|\.(mp3|m4a|ogg|wav)(\?|$)/i.test(req.url)) return;
   if (req.mode === 'navigate') {
