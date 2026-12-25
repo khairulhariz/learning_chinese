@@ -296,6 +296,7 @@ dialog::backdrop{background:rgb(0 0 0 / .45)}
       <label class="chip"><input type="radio" name="len" id="len10" value="10" checked><span>10</span></label>
       <label class="chip"><input type="radio" name="len" id="len20" value="20"><span>20</span></label>
       <label class="chip"><input type="radio" name="len" id="len40" value="40"><span>40</span></label>
+      <label class="chip" title="Every question the ticked lessons have, each once"><input type="radio" name="len" id="lenall" value="999"><span>All</span></label>
     </div>
     <div class="grp"><span class="label">Typed pinyin</span>
       <label class="chip"><input type="radio" name="tones" id="tonesreq" value="1" checked><span>Tones required</span></label>
@@ -3654,6 +3655,10 @@ const lname = l => `第${l}课`;
 const lfull = l => `第${l}课 ${LNAME[l][0]} · ${LNAME[l][1]}`;
 function lessons(){ return LESSONS.filter(n => $('#les'+n).checked); }
 function qlen(){ return +document.querySelector('input[name="len"]:checked').value; }
+// All = every item of the quiz once. Quizzes made up on the fly (times, prices, places, mixed…) have no fixed list, so All gives them 40.
+const ALL = 999, ENDLESS = ['mixed','times','dates','prices','places'];
+const isAll = () => qlen() === ALL;
+const qlenFor = id => isAll() && ENDLESS.includes(id) ? 40 : qlen();
 function pools(){
   const ls = lessons();
   return {
@@ -4221,13 +4226,13 @@ function start(id){
   if (id === 'places' && !lessons().includes(11)) { view.innerHTML = '<div class="empty">Where is it? uses Lesson 11. Tick 第11课 above, then start again.</div>'; return; }
   if (id === 'times' && !lessons().includes(10)) { view.innerHTML = '<div class="empty">Telling the time uses Lesson 10. Tick 第10课 above, then start again.</div>'; return; }
   const mix = [...MIX, ...(lessons().includes(4) ? ['prices', 'prices'] : []), ...(lessons().includes(10) ? ['times', 'dates'] : []), ...(lessons().includes(11) ? ['places', 'places'] : []), 'mw'];
-  if (id === 'mixed') gens = Array.from({length: qlen()}, (_, i) => mix[i % mix.length]);
+  if (id === 'mixed') gens = Array.from({length: qlenFor(id)}, (_, i) => mix[i % mix.length]);
   else if (id === 'weak') {
     const wk = Object.keys(weak).map(h => BY[h]).filter(Boolean);
     P.ch = wk; P.words = WORDS.filter(w => wk.some(c => w.w.includes(c.h)));
-    gens = Array.from({length: qlen()}, (_, i) => ['recall','find','fromen','write','wordbuild'][i % 5]);
+    gens = Array.from({length: qlenFor(id)}, (_, i) => ['recall','find','fromen','write','wordbuild'][i % 5]);
     if (!P.words.length) gens = gens.map(g => g === 'wordbuild' ? 'find' : g);
-  } else gens = Array(qlen()).fill(id);
+  } else gens = Array(qlenFor(id)).fill(id);
   if (!P.ch.length) { view.innerHTML = '<div class="empty">Pick at least one lesson first.</div>'; return; }
   const used = new Set(), items = [];
   const want = gens.length, order = shuffle(gens), dead = new Set();
@@ -4240,7 +4245,7 @@ function start(id){
   const meta = QUIZZES.find(q => q.id === id);
   window.scrollTo(0, 0);
   Q = { id, name: meta ? meta.name : id === 'weak' ? 'My mistakes' : 'Mixed test', items, i:0, score:0, missed:[] };
-  if (items.length < qlen()) Q.warn = `These lessons have ${items.length} different questions for this quiz, so it stops there. Add a lesson for more.`;
+  if (!isAll() && items.length < qlen()) Q.warn = `These lessons have ${items.length} different questions for this quiz, so it stops there. Add a lesson for more.`;
   if (id === 'listen' && !(hasSpeech())) Q.warn = 'This browser cannot play speech, so listening will not work here.';
   render();
 }
